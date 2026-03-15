@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <title>DARA — Medicure Doctor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --bg:#f7f6f2;--bg2:#eeede8;--surface:#fff;--surface2:#f9f9f7;
+      --border:#e4e3dc;--text:#1c1c1a;--text2:#6b6a65;--text3:#a09f9a;
+      --accent:#1a6b4a;--accent2:#228c60;--accent-soft:#e8f5ee;--accent-text:#0d4a31;
+      --blue:#2563eb;--blue-soft:#eff6ff;--blue-text:#1e40af;
+      --amber:#d97706;--amber-soft:#fffbeb;--amber-text:#92400e;
+      --red:#dc2626;--red-soft:#fef2f2;--red-text:#991b1b;
+      --purple:#7c3aed;--purple-soft:#f5f3ff;
+      --shadow:0 1px 3px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.05);
+      --nav-h:62px;--r:14px;--rsm:9px;
+      --t:all .25s cubic-bezier(.4,0,.2,1);
+    }
+    [data-theme="dark"]{
+      --bg:#111110;--bg2:#1a1a18;--surface:#1e1e1c;--surface2:#252523;
+      --border:#2e2e2b;--text:#f0efea;--text2:#9e9d98;--text3:#5a5a56;
+      --accent:#34d882;--accent2:#2bc970;--accent-soft:#0d2e1e;--accent-text:#6effa8;
+      --blue:#60a5fa;--blue-soft:#1e3a5f20;--blue-text:#93c5fd;
+      --amber:#fbbf24;--amber-soft:#2d200a20;--amber-text:#fcd34d;
+      --red:#f87171;--red-soft:#2d0f0f20;--red-text:#fca5a5;
+      --purple:#a78bfa;--purple-soft:#2e1a5020;
+      --shadow:0 1px 3px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.2);
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html{height:100%;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);
+      height:100%;display:flex;flex-direction:column;
+      transition:background .3s,color .3s;overflow:hidden;}
+
+    /* ── NAV ── */
+    nav{height:var(--nav-h);min-height:var(--nav-h);background:var(--surface);
+      border-bottom:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 16px;flex-shrink:0;box-shadow:var(--shadow);}
+    .nav-l{display:flex;align-items:center;gap:10px;}
+    .back{width:34px;height:34px;border-radius:9px;background:var(--bg2);
+      border:1px solid var(--border);display:flex;align-items:center;
+      justify-content:center;cursor:pointer;font-size:18px;
+      text-decoration:none;color:var(--text);transition:var(--t);}
+    .back:hover{background:var(--border);}
+    .dara-av{width:40px;height:40px;border-radius:12px;background:var(--blue);
+      display:flex;align-items:center;justify-content:center;font-size:20px;
+      position:relative;flex-shrink:0;}
+    .dara-pulse{position:absolute;inset:-3px;border-radius:14px;
+      border:2px solid var(--blue);opacity:.3;animation:dpulse 2s ease infinite;}
+    @keyframes dpulse{0%,100%{transform:scale(1);opacity:.3}50%{transform:scale(1.1);opacity:.08}}
+    .dara-online{position:absolute;bottom:1px;right:1px;width:10px;height:10px;
+      border-radius:50%;background:#22c55e;border:2px solid var(--surface);}
+    .agent-meta{display:flex;flex-direction:column;gap:1px;}
+    .agent-nm{font-family:'Fraunces',serif;font-size:16px;font-weight:500;line-height:1;}
+    .agent-st{font-size:11px;color:var(--blue);font-weight:600;}
+    [data-theme="dark"] .agent-st{color:var(--blue);}
+    .nav-r{display:flex;align-items:center;gap:6px;}
+    .ico-btn{width:34px;height:34px;border-radius:9px;background:var(--bg2);
+      border:1px solid var(--border);display:flex;align-items:center;
+      justify-content:center;cursor:pointer;font-size:15px;transition:var(--t);}
+    .ico-btn:hover{background:var(--border);}
+    .doc-badge{background:var(--blue-soft);color:var(--blue-text);
+      border:1px solid var(--blue);border-radius:20px;padding:4px 12px;
+      font-size:11px;font-weight:700;letter-spacing:.3px;}
+    [data-theme="dark"] .doc-badge{color:var(--blue);}
+
+    /* ── LAYOUT ── */
+    .layout{flex:1;display:flex;overflow:hidden;}
+
+    /* ── LEFT PANEL — Patient Info ── */
+    .left-panel{width:300px;min-width:300px;background:var(--surface);
+      border-right:1px solid var(--border);display:flex;flex-direction:column;
+      overflow-y:auto;flex-shrink:0;}
+    .left-panel::-webkit-scrollbar{width:3px;}
+    .left-panel::-webkit-scrollbar-thumb{background:var(--border);}
+
+    .panel-head{padding:14px 16px;border-bottom:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+    .panel-title{font-family:'Fraunces',serif;font-size:14px;font-weight:500;}
+    .panel-badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;}
+
+    /* Patient card */
+    .patient-card{margin:12px;background:var(--bg);border:1px solid var(--border);
+      border-radius:var(--r);padding:14px;animation:fup .4s ease;}
+    @keyframes fup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .pt-name{font-family:'Fraunces',serif;font-size:16px;font-weight:500;margin-bottom:4px;}
+    .pt-meta{font-size:12px;color:var(--text3);margin-bottom:10px;}
+    .pt-complaint{font-size:13px;color:var(--text2);line-height:1.5;
+      padding:8px;background:var(--surface);border-radius:7px;
+      border-left:3px solid var(--blue);}
+
+    /* Info sections */
+    .info-section{margin:0 12px 12px;border-radius:var(--r);overflow:hidden;
+      border:1px solid var(--border);animation:fup .4s ease;}
+    .info-head{padding:10px 14px;background:var(--bg2);
+      font-size:12px;font-weight:700;color:var(--text2);
+      text-transform:uppercase;letter-spacing:.4px;
+      display:flex;align-items:center;gap:6px;}
+    .info-body{padding:10px 14px;}
+    .info-row{display:flex;gap:6px;margin-bottom:6px;font-size:12px;align-items:flex-start;}
+    .info-dot{width:5px;height:5px;border-radius:50%;background:var(--blue);
+      margin-top:5px;flex-shrink:0;}
+    .info-dot.red{background:var(--red);}
+    .info-dot.amber{background:var(--amber);}
+    .info-dot.green{background:var(--accent);}
+    .info-txt{color:var(--text2);line-height:1.5;}
+
+    /* Urgency badge */
+    .urg-badge{display:inline-flex;align-items:center;gap:4px;
+      border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;}
+    .urg-normal{background:var(--accent-soft);color:var(--accent-text);}
+    .urg-medium{background:var(--amber-soft);color:var(--amber-text);}
+    .urg-high{background:var(--red-soft);color:var(--red-text);}
+    .urg-critical{background:var(--red);color:#fff;animation:cpulse 1s ease infinite;}
+    @keyframes cpulse{0%,100%{opacity:1}50%{opacity:.8}}
+    [data-theme="dark"] .urg-normal{color:var(--accent);}
+    [data-theme="dark"] .urg-medium{color:var(--amber);}
+    [data-theme="dark"] .urg-high,.urg-critical{color:var(--red);}
+
+    /* Bias alert in panel */
+    .bias-alert{margin:0 12px 12px;background:var(--amber-soft);
+      border:1px solid var(--amber);border-radius:var(--r);
+      padding:10px 12px;font-size:12px;color:var(--amber-text);
+      display:flex;gap:6px;animation:fup .4s ease;}
+    [data-theme="dark"] .bias-alert{color:var(--amber);}
+
+    /* Action plan button */
+    .action-btn{margin:0 12px 16px;width:calc(100% - 24px);
+      padding:11px;background:var(--blue);color:#fff;
+      border:none;border-radius:var(--rsm);font-family:'DM Sans',sans-serif;
+      font-size:13px;font-weight:600;cursor:pointer;transition:var(--t);
+      display:flex;align-items:center;justify-content:center;gap:6px;}
+    .action-btn:hover{opacity:.9;transform:translateY(-1px);}
+
+    /* ── RIGHT PANEL — Chat ── */
+    .right-panel{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+    /* Analysis tabs */
+    .tabs{display:flex;border-bottom:1px solid var(--border);
+      background:var(--surface);flex-shrink:0;}
+    .tab{padding:12px 16px;background:none;border:none;
+      font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;
+      color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;
+      margin-bottom:-1px;transition:var(--t);display:flex;align-items:center;gap:6px;}
+    .tab.active{color:var(--blue);border-bottom-color:var(--blue);}
+    .tab-badge{width:18px;height:18px;border-radius:50%;
+      background:var(--blue-soft);color:var(--blue);
+      font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+
+    /* Analysis panel */
+    .analysis-panel{flex:1;overflow-y:auto;padding:14px;
+      display:flex;flex-direction:column;gap:12px;}
+    .analysis-panel::-webkit-scrollbar{width:3px;}
+    .analysis-panel::-webkit-scrollbar-thumb{background:var(--border);}
+
+    /* Suggestion cards */
+    .sug-card{background:var(--surface);border:1px solid var(--border);
+      border-radius:var(--r);overflow:hidden;animation:fup .4s ease;}
+    .sug-head{padding:10px 14px;display:flex;align-items:center;
+      justify-content:space-between;gap:10px;}
+    .sug-title{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;}
+    .sug-icon{font-size:18px;}
+    .sug-body{padding:0 14px 12px;font-size:13px;color:var(--text2);line-height:1.6;}
+    .sug-evidence{font-size:11px;color:var(--text3);margin-top:6px;
+      padding:6px 8px;background:var(--bg);border-radius:6px;font-style:italic;}
+    .pri-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;}
+    .pri-immediate{background:var(--red-soft);color:var(--red-text);}
+    .pri-soon{background:var(--amber-soft);color:var(--amber-text);}
+    .pri-optional{background:var(--accent-soft);color:var(--accent-text);}
+    [data-theme="dark"] .pri-immediate{color:var(--red);}
+    [data-theme="dark"] .pri-soon{color:var(--amber);}
+    [data-theme="dark"] .pri-optional{color:var(--accent);}
+
+    /* Key insight */
+    .insight-card{background:var(--purple-soft);border:1px solid var(--purple);
+      border-radius:var(--r);padding:14px;animation:fup .4s ease;}
+    .insight-title{font-size:12px;font-weight:700;color:var(--purple);
+      text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px;
+      display:flex;align-items:center;gap:6px;}
+    .insight-txt{font-size:13px;color:var(--text);line-height:1.6;}
+
+    /* Tried / Not tried */
+    .tried-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .tried-card{background:var(--surface);border:1px solid var(--border);
+      border-radius:var(--r);padding:12px;}
+    .tried-head{font-size:12px;font-weight:700;margin-bottom:8px;
+      text-transform:uppercase;letter-spacing:.3px;
+      display:flex;align-items:center;gap:5px;}
+    .tried-item{font-size:12px;color:var(--text2);padding:5px 0;
+      border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:6px;}
+    .tried-item:last-child{border-bottom:none;}
+
+    /* Chat panel */
+    .chat-panel{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+    .chat{flex:1;overflow-y:auto;padding:14px;
+      display:flex;flex-direction:column;gap:10px;}
+    .chat::-webkit-scrollbar{width:3px;}
+    .chat::-webkit-scrollbar-thumb{background:var(--border);}
+
+    /* Messages */
+    .row{display:flex;gap:8px;animation:msg .3s ease;}
+    .row.doc{flex-direction:row-reverse;}
+    @keyframes msg{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .av{width:30px;height:30px;border-radius:50%;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;font-size:13px;}
+    .av.d{background:var(--blue);border-radius:10px;}
+    .av.doc{background:var(--blue-soft);border:1.5px solid var(--blue);
+      font-size:11px;font-weight:700;color:var(--blue);}
+    .bwrap{max-width:78%;display:flex;flex-direction:column;gap:3px;}
+    .row.doc .bwrap{align-items:flex-end;}
+    .bub{padding:11px 15px;font-size:13px;line-height:1.65;}
+    .bub.d{background:var(--surface);border:1px solid var(--border);
+      border-radius:14px 14px 14px 4px;color:var(--text);}
+    .bub.doc{background:var(--blue);color:#fff;
+      border-radius:14px 14px 4px 14px;}
+
+    /* Suggestion pills in chat */
+    .chat-suggestions{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;}
+    .chat-sug{padding:5px 10px;background:var(--blue-soft);color:var(--blue-text);
+      border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;
+      transition:var(--t);border:1px solid var(--blue);}
+    .chat-sug:hover{background:var(--blue);color:#fff;}
+    [data-theme="dark"] .chat-sug{color:var(--blue);}
+
+    /* Typing */
+    .typing-row{display:flex;gap:8px;}
+    .typing-bub{background:var(--surface);border:1px solid var(--border);
+      border-radius:14px 14px 14px 4px;padding:13px 16px;
+      display:flex;align-items:center;gap:5px;}
+    .dot{width:7px;height:7px;border-radius:50%;background:var(--text3);
+      animation:tdot .9s ease infinite;}
+    .dot:nth-child(2){animation-delay:.15s;}
+    .dot:nth-child(3){animation-delay:.3s;}
+    @keyframes tdot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+    /* Quick questions */
+    .qqs{display:flex;gap:6px;flex-wrap:wrap;padding:6px 14px 8px;flex-shrink:0;}
+    .qq{padding:6px 12px;background:var(--surface);border:1px solid var(--border);
+      border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;
+      transition:var(--t);color:var(--text2);font-family:'DM Sans',sans-serif;}
+    .qq:hover{border-color:var(--blue);color:var(--blue-text);background:var(--blue-soft);}
+    [data-theme="dark"] .qq:hover{color:var(--blue);}
+
+    /* Input bar */
+    .input-bar{background:var(--surface);border-top:1px solid var(--border);
+      padding:10px 12px 12px;flex-shrink:0;}
+    .input-row{display:flex;gap:8px;align-items:flex-end;}
+    .ibox{flex:1;position:relative;}
+    textarea{width:100%;padding:11px 44px 11px 14px;
+      background:var(--bg);border:1.5px solid var(--border);
+      border-radius:22px;font-family:'DM Sans',sans-serif;
+      font-size:14px;color:var(--text);outline:none;
+      resize:none;max-height:100px;min-height:44px;transition:var(--t);line-height:1.5;}
+    textarea::placeholder{color:var(--text3);}
+    textarea:focus{border-color:var(--blue);background:var(--surface);
+      box-shadow:0 0 0 3px var(--blue-soft);}
+    .mic-btn{position:absolute;right:10px;bottom:9px;
+      background:none;border:none;cursor:pointer;
+      font-size:18px;color:var(--text3);transition:var(--t);}
+    .mic-btn:hover{color:var(--blue);}
+    .mic-btn.rec{color:var(--red);animation:cpulse 1s ease infinite;}
+    .send-btn{width:44px;height:44px;border-radius:50%;
+      background:var(--blue);border:none;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;
+      font-size:17px;transition:var(--t);flex-shrink:0;color:#fff;}
+    .send-btn:hover{opacity:.9;transform:scale(1.06);}
+    .send-btn:disabled{opacity:.45;cursor:not-allowed;transform:none;}
+    .input-hint{font-size:11px;color:var(--text3);text-align:center;
+      margin-top:7px;line-height:1.4;}
+
+    /* Loading overlay */
+    .loading{display:none;position:fixed;inset:0;z-index:200;
+      background:rgba(0,0,0,.5);align-items:center;justify-content:center;
+      flex-direction:column;gap:16px;backdrop-filter:blur(4px);}
+    .loading.show{display:flex;}
+    .spin{width:44px;height:44px;border:3px solid rgba(255,255,255,.2);
+      border-top-color:#fff;border-radius:50%;animation:rot .7s linear infinite;}
+    @keyframes rot{to{transform:rotate(360deg)}}
+    .loading-txt{color:#fff;font-size:15px;font-weight:600;}
+
+    /* Action plan modal */
+    .modal-bg{display:none;position:fixed;inset:0;z-index:300;
+      background:rgba(0,0,0,.6);align-items:flex-end;justify-content:center;
+      backdrop-filter:blur(4px);}
+    .modal-bg.show{display:flex;}
+    .modal{background:var(--surface);border-radius:20px 20px 0 0;
+      width:100%;max-width:600px;max-height:80vh;overflow-y:auto;
+      padding:20px;animation:mup .3s ease;}
+    @keyframes mup{from{transform:translateY(100%)}to{transform:translateY(0)}}
+    .modal-title{font-family:'Fraunces',serif;font-size:18px;font-weight:500;
+      margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+    .modal-section{margin-bottom:14px;}
+    .modal-sec-title{font-size:12px;font-weight:700;color:var(--text2);
+      text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px;}
+    .modal-item{font-size:13px;color:var(--text);padding:7px 10px;
+      background:var(--bg);border-radius:7px;margin-bottom:6px;
+      display:flex;align-items:flex-start;gap:8px;}
+    .modal-close{position:absolute;top:16px;right:16px;width:32px;height:32px;
+      border-radius:50%;background:var(--bg2);border:1px solid var(--border);
+      display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;}
+
+    /* Voice overlay */
+    .voice-overlay{display:none;position:fixed;inset:0;z-index:200;
+      background:rgba(0,0,0,.7);align-items:center;justify-content:center;
+      flex-direction:column;gap:20px;backdrop-filter:blur(4px);}
+    .voice-overlay.show{display:flex;}
+    .voice-ring{width:80px;height:80px;border-radius:50%;background:var(--blue);
+      display:flex;align-items:center;justify-content:center;font-size:32px;
+      animation:vring 1s ease infinite;}
+    @keyframes vring{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,.4)}70%{box-shadow:0 0 0 20px rgba(37,99,235,0)}}
+    .voice-txt{color:#fff;font-size:16px;font-weight:600;}
+    .voice-stop{padding:10px 24px;background:#fff;color:var(--blue);
+      border:none;border-radius:22px;font-size:14px;font-weight:700;
+      font-family:'DM Sans',sans-serif;cursor:pointer;}
+
+    /* Toast */
+    .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);
+      background:var(--text);color:var(--bg);padding:10px 20px;
+      border-radius:22px;font-size:13px;font-weight:500;
+      opacity:0;transition:opacity .3s;pointer-events:none;z-index:400;white-space:nowrap;}
+    .toast.show{opacity:1;}
+
+    /* Empty state */
+    .empty-chat{display:flex;flex-direction:column;align-items:center;
+      justify-content:center;flex:1;text-align:center;padding:32px 20px;gap:12px;}
+    .empty-ico{font-size:44px;animation:wfloat 3s ease infinite;}
+    @keyframes wfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    .empty-title{font-family:'Fraunces',serif;font-size:18px;font-weight:500;}
+    .empty-sub{font-size:13px;color:var(--text2);max-width:260px;line-height:1.6;}
+
+    .hidden{display:none!important;}
+
+    /* Mobile */
+    @media(max-width:768px){
+      .left-panel{display:none;}
+      .left-panel.mob-show{display:flex;position:fixed;inset:0;z-index:150;
+        width:100%;border:none;}
+      .tried-grid{grid-template-columns:1fr;}
+    }
+    @media(max-width:480px){
+      .bwrap{max-width:86%;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading" id="loading">
+  <div class="spin"></div>
+  <div class="loading-txt" id="loading-txt">DARA is analyzing patient report...</div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-l">
+    <a href="/dashboard" class="back">←</a>
+    <div class="dara-av">
+      🧠
+      <div class="dara-pulse"></div>
+      <div class="dara-online"></div>
+    </div>
+    <div class="agent-meta">
+      <div class="agent-nm">DARA</div>
+      <div class="agent-st" id="st">Doctor Advisory Agent</div>
+    </div>
+  </div>
+  <div class="nav-r">
+    <span class="doc-badge">👨‍⚕️ Doctor View</span>
+    <div class="ico-btn" onclick="toggleTheme()"><span id="ti">🌙</span></div>
+    <div class="ico-btn" onclick="toggleMobilePanel()" id="mob-panel-btn" style="display:none;">📋</div>
+  </div>
+</nav>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- LEFT PANEL -->
+  <div class="left-panel" id="left-panel">
+
+    <div class="panel-head">
+      <div class="panel-title">Patient Report</div>
+      <span class="panel-badge" id="urg-badge" style="display:none;"></span>
+    </div>
+
+    <!-- Patient card -->
+    <div id="patient-card-wrap">
+      <div class="patient-card" id="patient-card">
+        <div style="text-align:center;padding:20px;color:var(--text3);">
+          <div style="font-size:32px;margin-bottom:8px;">📋</div>
+          <div style="font-size:13px;">Loading patient report...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dynamic sections filled by JS -->
+    <div id="panel-sections"></div>
+
+    <!-- Bias alerts -->
+    <div class="bias-alert hidden" id="bias-section">
+      <span style="font-size:16px;flex-shrink:0;">⚠️</span>
+      <div id="bias-content"></div>
+    </div>
+
+    <!-- Action plan button -->
+    <button class="action-btn" onclick="showActionPlan()">
+      📝 Generate Action Plan
+    </button>
+
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" id="tab-chat" onclick="switchTab('chat')">
+        💬 Chat with DARA
+      </button>
+      <button class="tab" id="tab-analysis" onclick="switchTab('analysis')">
+        🔬 Full Analysis
+        <span class="tab-badge" id="sug-count">0</span>
+      </button>
+    </div>
+
+    <!-- CHAT PANEL -->
+    <div class="chat-panel" id="chat-panel">
+      <div class="chat" id="chat">
+        <div class="empty-chat" id="empty-chat">
+          <div class="empty-ico">🧠</div>
+          <div class="empty-title">DARA Ready</div>
+          <div class="empty-sub">Patient report loaded. Ask me anything about this patient or discuss treatment options.</div>
+        </div>
+      </div>
+
+      <!-- Quick questions -->
+      <div class="qqs" id="qqs">
+        <button class="qq" onclick="askQ('What is your initial diagnosis?')">🔍 Initial diagnosis</button>
+        <button class="qq" onclick="askQ('What treatments have not been tried yet?')">💊 Untried treatments</button>
+        <button class="qq" onclick="askQ('Are there any side effects from current medicines?')">⚠️ Side effects</button>
+        <button class="qq" onclick="askQ('What tests should I order?')">🧪 Recommended tests</button>
+        <button class="qq" onclick="askQ('What food and lifestyle changes do you suggest?')">🥗 Food & lifestyle</button>
+      </div>
+
+      <!-- Input bar -->
+      <div class="input-bar">
+        <div class="input-row">
+          <div class="ibox">
+            <textarea
+              id="inp"
+              placeholder="Ask DARA about this patient... / Patient ke baare mein kuch bhi poochein..."
+              rows="1"
+              onkeydown="onKey(event)"
+              oninput="resize(this)"
+            ></textarea>
+            <button class="mic-btn" id="mic" onclick="toggleVoice()">🎤</button>
+          </div>
+          <button class="send-btn" id="sendbtn" onclick="sendMsg()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"/>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+        </div>
+        <div class="input-hint">DARA provides advisory only — final clinical decisions are yours, Doctor</div>
+      </div>
+    </div>
+
+    <!-- ANALYSIS PANEL -->
+    <div class="analysis-panel hidden" id="analysis-panel">
+      <div style="text-align:center;padding:40px;color:var(--text3);" id="analysis-empty">
+        <div style="font-size:36px;margin-bottom:10px;">🔬</div>
+        <div style="font-size:14px;">Analysis loading...</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ACTION PLAN MODAL -->
+<div class="modal-bg" id="modal-bg" onclick="closeModal(event)">
+  <div class="modal" style="position:relative;">
+    <div class="modal-close" onclick="closeActionPlan()">✕</div>
+    <div class="modal-title">📝 Doctor Action Plan</div>
+    <div id="modal-content">
+      <div style="text-align:center;padding:20px;color:var(--text3);">
+        <div class="spin" style="margin:0 auto 10px;border-color:rgba(0,0,0,.1);border-top-color:var(--blue);"></div>
+        <div style="font-size:13px;">Generating action plan...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VOICE OVERLAY -->
+<div class="voice-overlay" id="voverlay">
+  <div class="voice-ring">🎤</div>
+  <div class="voice-txt">Listening... / Sun raha/rahi hoon...</div>
+  <div style="color:rgba(255,255,255,.6);font-size:13px;">Hindi aur English dono mein bol sakte hain</div>
+  <button class="voice-stop" onclick="stopVoice()">Stop</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──
+let chatHistory = [];
+let patientReport = null;
+let analysisData = null;
+let busy = false;
+let recog = null;
+let isRec = false;
+let currentTab = 'chat';
+
+const TYPE_ICONS = {
+  diagnosis: '🔍', treatment: '💊', medicine: '⚕️',
+  food: '🥗', lifestyle: '🏃', test: '🧪', default: '📌'
+};
+
+// ── INIT ──
+window.onload = async () => {
+  checkMobile();
+
+  // Load patient report from localStorage (sent by ARIA)
+  const stored = localStorage.getItem('patient_summary');
+  if (stored) {
+    try {
+      patientReport = JSON.parse(stored);
+      renderPatientCard(patientReport);
+      await loadAnalysis();
+    } catch (e) {
+      showNoPatient();
+    }
+  } else {
+    // Try to load from server
+    await loadServerReport();
+  }
+
+  document.getElementById('inp').focus();
+};
+
+// ── LOAD PATIENT DATA ──
+async function loadServerReport() {
+  try {
+    const res = await fetch('/api/dara/load-report', { method: 'GET' });
+    const data = await res.json();
+    if (data.success && data.report) {
+      patientReport = data.report;
+      renderPatientCard(patientReport);
+      await loadAnalysis();
+    } else {
+      showNoPatient();
+    }
+  } catch (e) {
+    showNoPatient();
+  }
+}
+
+function showNoPatient() {
+  document.getElementById('patient-card').innerHTML = `
+    <div style="text-align:center;padding:20px;">
+      <div style="font-size:28px;margin-bottom:8px;">👤</div>
+      <div style="font-size:13px;font-weight:600;margin-bottom:4px;">No Patient Report</div>
+      <div style="font-size:12px;color:var(--text3);">Please complete ARIA intake first</div>
+      <a href="/aria" style="display:inline-block;margin-top:10px;padding:8px 16px;
+        background:var(--accent);color:#fff;border-radius:8px;font-size:12px;
+        font-weight:600;text-decoration:none;">Go to ARIA →</a>
+    </div>
+  `;
+  document.getElementById('empty-chat').querySelector('.empty-sub').textContent =
+    'No patient report found. Please complete ARIA intake first.';
+}
+
+// ── RENDER PATIENT CARD ──
+function renderPatientCard(report) {
+  const info = report.patient_info || {};
+  const urg = report.urgency_level || 'normal';
+
+  // Urgency badge
+  const badge = document.getElementById('urg-badge');
+  const urgLabels = {normal:'Normal',medium:'Moderate',high:'High',critical:'CRITICAL'};
+  badge.className = `panel-badge urg-${urg}`;
+  badge.textContent = urgLabels[urg] || urg;
+  badge.style.display = 'block';
+
+  // Patient card
+  document.getElementById('patient-card').innerHTML = `
+    <div class="pt-name">${info.age || '?'} yr, ${info.gender || 'Unknown'}</div>
+    <div class="pt-meta">${info.language || 'English'} speaker</div>
+    <div class="pt-complaint">${report.chief_complaint || 'No complaint recorded'}</div>
+  `;
+
+  // Sections
+  const sections = document.getElementById('panel-sections');
+  sections.innerHTML = '';
+
+  // Symptoms
+  if (report.symptoms?.length) {
+    sections.innerHTML += buildSection('🩺 Symptoms', report.symptoms.map(s =>
+      `<div class="info-row">
+        <div class="info-dot"></div>
+        <div class="info-txt"><strong>${s.symptom}</strong> — ${s.duration || ''} ${s.severity ? '('+s.severity+')' : ''}</div>
+      </div>`
+    ).join(''));
+  }
+
+  // Medicines
+  if (report.current_medicines?.length) {
+    sections.innerHTML += buildSection('💊 Current Medicines', report.current_medicines.map(m =>
+      `<div class="info-row"><div class="info-dot amber"></div><div class="info-txt">${m}</div></div>`
+    ).join(''));
+  }
+
+  // History
+  if (report.medical_history?.length) {
+    sections.innerHTML += buildSection('📁 Medical History', report.medical_history.map(h =>
+      `<div class="info-row"><div class="info-dot green"></div><div class="info-txt">${h}</div></div>`
+    ).join(''));
+  }
+
+  // Red flags
+  if (report.red_flags?.length) {
+    sections.innerHTML += buildSection('🚨 Red Flags', report.red_flags.map(f =>
+      `<div class="info-row"><div class="info-dot red"></div><div class="info-txt">${f}</div></div>`
+    ).join(''));
+  }
+
+  // Bias flags
+  if (report.bias_flags?.length) {
+    document.getElementById('bias-content').innerHTML = report.bias_flags.map(f =>
+      `<div style="margin-bottom:4px;font-size:12px;">${f}</div>`
+    ).join('');
+    document.getElementById('bias-section').classList.remove('hidden');
+  }
+}
+
+function buildSection(title, content) {
+  return `
+    <div class="info-section">
+      <div class="info-head">${title}</div>
+      <div class="info-body">${content}</div>
+    </div>
+  `;
+}
+
+// ── LOAD ANALYSIS ──
+async function loadAnalysis() {
+  if (!patientReport) return;
+  showLoading('DARA is analyzing patient history...');
+
+  try {
+    const res = await fetch('/api/dara/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ patient_report: patientReport })
+    });
+    const result = await res.json();
+    hideLoading();
+
+    if (result.success) {
+      analysisData = result.analysis;
+      renderAnalysis(result.analysis);
+      document.getElementById('st').textContent = 'Analysis Ready — Ask me anything';
+
+      // Auto-greet doctor
+      const greeting = `Namaste Doctor! Maine patient ki poori report analyze kar li hai. 
+      
+**Chief Complaint:** ${patientReport.chief_complaint || 'See report'}
+**Urgency:** ${(analysisData.urgency_level || 'normal').toUpperCase()}
+
+${analysisData.key_insight ? '**Key Insight:** ' + analysisData.key_insight : ''}
+
+Aap mujhse kuch bhi pooch sakte hain — diagnosis, treatment options, medicines, ya koi bhi clinical question.`;
+
+      addBubble('dara', greeting);
+    } else {
+      hideLoading();
+      document.getElementById('st').textContent = 'Ready — No prior analysis';
+    }
+  } catch (e) {
+    hideLoading();
+    document.getElementById('st').textContent = 'Ready — Ask me about the patient';
+  }
+}
+
+// ── RENDER ANALYSIS ──
+function renderAnalysis(analysis) {
+  const panel = document.getElementById('analysis-panel');
+  panel.innerHTML = '';
+  let sugCount = 0;
+
+  // Key insight
+  if (analysis.key_insight) {
+    panel.innerHTML += `
+      <div class="insight-card">
+        <div class="insight-title">🔑 Key Clinical Insight</div>
+        <div class="insight-txt">${analysis.key_insight}</div>
+      </div>
+    `;
+  }
+
+  // Diagnosis possibilities
+  if (analysis.diagnosis_possibilities?.length) {
+    let diagHtml = '';
+    analysis.diagnosis_possibilities.forEach(d => {
+      diagHtml += `
+        <div class="sug-card">
+          <div class="sug-head">
+            <div class="sug-title"><span class="sug-icon">🔍</span>${d.condition}</div>
+            <span class="pri-badge" style="background:var(--blue-soft);color:var(--blue-text);">
+              ${d.confidence_percent}% match
+            </span>
+          </div>
+          <div class="sug-body">
+            ${d.reasoning}
+            ${d.supporting_symptoms?.length ? `<div class="sug-evidence">Supporting: ${d.supporting_symptoms.join(', ')}</div>` : ''}
+          </div>
+        </div>
+      `;
+      sugCount++;
+    });
+    panel.innerHTML += `<div><div style="font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px;">Possible Diagnoses</div>${diagHtml}</div>`;
+  }
+
+  // Tried vs Not tried
+  if (analysis.what_was_tried?.length || analysis.what_not_tried?.length) {
+    panel.innerHTML += `
+      <div class="tried-grid">
+        <div class="tried-card">
+          <div class="tried-head" style="color:var(--text3);">❌ Already Tried</div>
+          ${(analysis.what_was_tried || []).map(t => `
+            <div class="tried-item">
+              <div class="info-dot" style="background:var(--red);margin-top:4px;"></div>
+              <div style="font-size:12px;color:var(--text2);">
+                <strong>${t.treatment}</strong>
+                <div style="font-size:11px;color:var(--text3);">${t.result || ''} ${t.notes ? '— '+t.notes : ''}</div>
+              </div>
+            </div>
+          `).join('') || '<div style="font-size:12px;color:var(--text3);padding:4px 0;">None recorded</div>'}
+        </div>
+        <div class="tried-card">
+          <div class="tried-head" style="color:var(--accent2);">✅ Not Yet Tried</div>
+          ${(analysis.what_not_tried || []).map(t => `
+            <div class="tried-item">
+              <div class="info-dot green" style="margin-top:4px;"></div>
+              <div style="font-size:12px;color:var(--text2);">
+                <strong>${t.treatment}</strong>
+                <div style="font-size:11px;color:var(--text3);">${t.evidence || ''}</div>
+              </div>
+            </div>
+          `).join('') || '<div style="font-size:12px;color:var(--text3);padding:4px 0;">No gaps found</div>'}
+        </div>
+      </div>
+    `;
+    sugCount += (analysis.what_not_tried || []).length;
+  }
+
+  // Suggestions
+  if (analysis.medicine_analysis) {
+    const med = analysis.medicine_analysis;
+    let medHtml = '';
+
+    if (med.suggested_additions?.length) {
+      med.suggested_additions.forEach(m => {
+        medHtml += `
+          <div class="sug-card">
+            <div class="sug-head">
+              <div class="sug-title"><span class="sug-icon">💊</span>${m.medicine}</div>
+              <span class="pri-badge pri-soon">Suggested</span>
+            </div>
+            <div class="sug-body">${m.reason} ${m.dose ? '<div class="sug-evidence">Dose: '+m.dose+'</div>' : ''}</div>
+          </div>
+        `;
+        sugCount++;
+      });
+    }
+
+    if (med.consider_stopping?.length) {
+      med.consider_stopping.forEach(m => {
+        medHtml += `
+          <div class="sug-card">
+            <div class="sug-head">
+              <div class="sug-title"><span class="sug-icon">⚠️</span>Consider stopping: ${m.medicine}</div>
+              <span class="pri-badge pri-immediate">Review</span>
+            </div>
+            <div class="sug-body">${m.reason}</div>
+          </div>
+        `;
+        sugCount++;
+      });
+    }
+
+    if (medHtml) {
+      panel.innerHTML += `<div><div style="font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px;">Medicine Suggestions</div>${medHtml}</div>`;
+    }
+  }
+
+  // Food
+  if (analysis.food_recommendations) {
+    const food = analysis.food_recommendations;
+    let foodHtml = '';
+    if (food.should_eat?.length) {
+      foodHtml += `<div style="margin-bottom:6px;"><strong style="font-size:12px;color:var(--accent2);">✅ Should eat:</strong><div style="font-size:12px;color:var(--text2);margin-top:3px;">${food.should_eat.join(' · ')}</div></div>`;
+    }
+    if (food.should_avoid?.length) {
+      foodHtml += `<div><strong style="font-size:12px;color:var(--red);">❌ Should avoid:</strong><div style="font-size:12px;color:var(--text2);margin-top:3px;">${food.should_avoid.join(' · ')}</div></div>`;
+    }
+    if (foodHtml) {
+      panel.innerHTML += `
+        <div class="sug-card">
+          <div class="sug-head"><div class="sug-title"><span class="sug-icon">🥗</span>Food & Diet</div></div>
+          <div class="sug-body">${foodHtml}</div>
+        </div>
+      `;
+    }
+  }
+
+  // Tests
+  if (analysis.recommended_tests?.length) {
+    panel.innerHTML += `
+      <div class="sug-card">
+        <div class="sug-head"><div class="sug-title"><span class="sug-icon">🧪</span>Recommended Tests</div></div>
+        <div class="sug-body">
+          ${analysis.recommended_tests.map(t => `
+            <div style="display:flex;gap:8px;margin-bottom:6px;align-items:flex-start;">
+              <span class="pri-badge pri-${t.priority || 'soon'}" style="flex-shrink:0;">${t.priority || 'soon'}</span>
+              <div><strong>${t.test}</strong><div style="font-size:12px;color:var(--text3);">${t.reason}</div></div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    sugCount += analysis.recommended_tests.length;
+  }
+
+  // Update badge
+  document.getElementById('sug-count').textContent = sugCount;
+  document.getElementById('analysis-empty').remove?.();
+}
+
+// ── CHAT ──
+async function sendMsg(forceTxt) {
+  const inp = document.getElementById('inp');
+  const txt = forceTxt || inp.value.trim();
+  if (!txt || busy) return;
+
+  document.getElementById('empty-chat')?.remove();
+  if (!forceTxt) { inp.value = ''; inp.style.height = 'auto'; }
+  document.getElementById('qqs').style.display = 'none';
+
+  addBubble('doctor', txt);
+  showTyping();
+  busy = true;
+  document.getElementById('sendbtn').disabled = true;
+  document.getElementById('st').textContent = 'Analyzing...';
+
+  try {
+    const res = await fetch('/api/dara', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: txt,
+        history: chatHistory,
+        patient_report: patientReport
+      })
+    });
+
+    const result = await res.json();
+    hideTyping();
+    busy = false;
+    document.getElementById('sendbtn').disabled = false;
+    document.getElementById('st').textContent = 'Analysis Ready — Ask me anything';
+
+    if (result.success) {
+      const d = result.data;
+      chatHistory = result.history;
+
+      addBubble('dara', d.message, d.suggestions, d.follow_up_question);
+
+      // Show red flags
+      if (d.red_flags?.length) {
+        d.red_flags.forEach(f => addBubble('dara', `🚨 **Red Flag:** ${f}`));
+      }
+
+    } else {
+      addBubble('dara', '⚠️ ' + (result.error || 'Error. Please try again.'));
+    }
+  } catch (e) {
+    hideTyping();
+    busy = false;
+    document.getElementById('sendbtn').disabled = false;
+    addBubble('dara', 'Connection error. Please try again.');
+  }
+}
+
+function askQ(q) {
+  sendMsg(q);
+}
+
+function addBubble(role, text, suggestions, followUp) {
+  const chat = document.getElementById('chat');
+  const time = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  const isDara = role === 'dara';
+
+  const row = document.createElement('div');
+  row.className = `row ${isDara ? '' : 'doc'}`;
+
+  let sugHtml = '';
+  if (suggestions?.length && isDara) {
+    const topSugs = suggestions.slice(0, 3);
+    sugHtml = `<div class="chat-suggestions">
+      ${topSugs.map(s => `<span class="chat-sug" onclick="askQ('Tell me more about: ${s.title}')">${TYPE_ICONS[s.type]||'📌'} ${s.title}</span>`).join('')}
+    </div>`;
+  }
+
+  if (followUp && isDara) {
+    sugHtml += `<div style="font-size:12px;color:var(--text3);margin-top:6px;font-style:italic;">💭 ${followUp}</div>`;
+  }
+
+  const avHtml = isDara
+    ? '<div class="av d">🧠</div>'
+    : '<div class="av doc">Dr</div>';
+
+  row.innerHTML = `
+    ${avHtml}
+    <div class="bwrap">
+      <div class="bub ${isDara ? 'd' : 'doc'}">${fmt(text)}${sugHtml}</div>
+      <span style="font-size:10px;color:var(--text3);padding:0 4px;">${time}</span>
+    </div>
+  `;
+
+  chat.appendChild(row);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function fmt(t) {
+  return t
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/\n/g, '<br/>');
+}
+
+function showTyping() {
+  const chat = document.getElementById('chat');
+  const div = document.createElement('div');
+  div.id = 'typing';
+  div.className = 'typing-row';
+  div.innerHTML = `
+    <div class="av d">🧠</div>
+    <div class="typing-bub">
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+  `;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function hideTyping() { document.getElementById('typing')?.remove(); }
+
+// ── TABS ──
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('tab-chat').classList.toggle('active', tab === 'chat');
+  document.getElementById('tab-analysis').classList.toggle('active', tab === 'analysis');
+  document.getElementById('chat-panel').classList.toggle('hidden', tab !== 'chat');
+  document.getElementById('analysis-panel').classList.toggle('hidden', tab !== 'analysis');
+}
+
+// ── ACTION PLAN ──
+async function showActionPlan() {
+  document.getElementById('modal-bg').classList.add('show');
+  try {
+    const res = await fetch('/api/dara/action-plan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ patient_report: patientReport, history: chatHistory })
+    });
+    const result = await res.json();
+
+    if (result.success) {
+      const p = result.plan;
+      document.getElementById('modal-content').innerHTML = `
+        ${p.immediate_actions?.length ? `
+          <div class="modal-section">
+            <div class="modal-sec-title">⚡ Immediate Actions</div>
+            ${p.immediate_actions.map((a,i) => `<div class="modal-item"><strong>${i+1}.</strong> ${a}</div>`).join('')}
+          </div>` : ''}
+        ${p.medicines_to_prescribe?.length ? `
+          <div class="modal-section">
+            <div class="modal-sec-title">💊 Medicines to Prescribe</div>
+            ${p.medicines_to_prescribe.map(m => `<div class="modal-item">💊 <strong>${m.name}</strong> — ${m.dose || ''} ${m.duration ? 'for '+m.duration : ''}</div>`).join('')}
+          </div>` : ''}
+        ${p.tests_to_order?.length ? `
+          <div class="modal-section">
+            <div class="modal-sec-title">🧪 Tests to Order</div>
+            ${p.tests_to_order.map(t => `<div class="modal-item">🧪 ${t}</div>`).join('')}
+          </div>` : ''}
+        ${p.lifestyle_advice?.length ? `
+          <div class="modal-section">
+            <div class="modal-sec-title">🏃 Lifestyle Advice</div>
+            ${p.lifestyle_advice.map(a => `<div class="modal-item">• ${a}</div>`).join('')}
+          </div>` : ''}
+        ${p.follow_up ? `
+          <div class="modal-section">
+            <div class="modal-sec-title">📅 Follow Up</div>
+            <div class="modal-item">📅 ${p.follow_up}</div>
+          </div>` : ''}
+        ${p.patient_instructions ? `
+          <div class="modal-section">
+            <div class="modal-sec-title">📢 Patient Instructions</div>
+            <div class="modal-item" style="background:var(--accent-soft);color:var(--accent-text);">
+              ${p.patient_instructions}
+            </div>
+          </div>` : ''}
+        <button onclick="closeActionPlan()" style="width:100%;padding:12px;background:var(--blue);
+          color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;
+          font-family:'DM Sans',sans-serif;cursor:pointer;margin-top:8px;">
+          Close
+        </button>
+      `;
+    }
+  } catch (e) {
+    document.getElementById('modal-content').innerHTML = `<p style="color:var(--red);padding:16px;">Failed to generate plan. Try again.</p>`;
+  }
+}
+
+function closeActionPlan() { document.getElementById('modal-bg').classList.remove('show'); }
+function closeModal(e) { if (e.target === document.getElementById('modal-bg')) closeActionPlan(); }
+
+// ── VOICE ──
+function toggleVoice() {
+  if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+    showToast('Voice not supported. Use Chrome.'); return;
+  }
+  if (isRec) { stopVoice(); return; }
+  startVoice();
+}
+
+function startVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recog = new SR();
+  recog.continuous = false;
+  recog.interimResults = true;
+  recog.lang = 'hi-IN';
+
+  recog.onstart = () => {
+    isRec = true;
+    document.getElementById('mic').classList.add('rec');
+    document.getElementById('voverlay').classList.add('show');
+  };
+
+  recog.onresult = (e) => {
+    const t = Array.from(e.results).map(r => r[0].transcript).join('');
+    document.getElementById('inp').value = t;
+    resize(document.getElementById('inp'));
+  };
+
+  recog.onerror = (e) => { stopVoice(); };
+
+  recog.onend = () => {
+    stopVoice();
+    const val = document.getElementById('inp').value.trim();
+    if (val) setTimeout(() => sendMsg(), 300);
+  };
+
+  recog.start();
+}
+
+function stopVoice() {
+  isRec = false;
+  recog?.stop();
+  document.getElementById('mic').classList.remove('rec');
+  document.getElementById('voverlay').classList.remove('show');
+}
+
+// ── UTILS ──
+function toggleTheme() {
+  const d = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', d ? 'light' : 'dark');
+  document.getElementById('ti').textContent = d ? '🌙' : '☀️';
+}
+
+function onKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+}
+
+function resize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+function showLoading(txt) {
+  document.getElementById('loading-txt').textContent = txt;
+  document.getElementById('loading').classList.add('show');
+}
+
+function hideLoading() {
+  document.getElementById('loading').classList.remove('show');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function checkMobile() {
+  if (window.innerWidth <= 768) {
+    document.getElementById('mob-panel-btn').style.display = 'flex';
+  }
+}
+
+function toggleMobilePanel() {
+  document.getElementById('left-panel').classList.toggle('mob-show');
+}
+</script>
+
+</body>
+</html>

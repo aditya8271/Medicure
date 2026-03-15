@@ -1,0 +1,35 @@
+{
+  "patient_info": {
+    "age": "20-30 years",
+    "gender": "Female"
+  },
+  "chief_complaint": "Feeling weakness",
+  "symptoms": [
+    {
+      "name": "Weakness",
+      "description": "Patient reports feeling weakness throughout the body.",
+      "duration": "Several days",
+      "severity": "Moderate (4-6/10)",
+      "location": "Throughout the body"
+    }
+  ],
+  "associated_symptoms": [],
+  "medical_history": [
+    "No known pre-existing medical conditions reported (e.g., blood pressure, sugar, thyroid)."
+  ],
+  "current_medicines": [
+    "None"
+  ],
+  "allergies": [],
+  "urgency_level": "Normal",
+  "urgency_reason": "Patient reports moderate generalized weakness for several days without any acute severe associated symptoms or concerning medical history. Further evaluation by a doctor is recommended.",
+  "doctor_notes": "A 20-30 year old female presents with a chief complaint of generalized weakness, described as moderate (4-6/10) in severity, experienced for several days. No other associated symptoms such as dizziness, fever, fatigue, loss of appetite, abdominal pain, or shortness of breath were reported. Patient denies any significant past medical history or current medication use. No known allergies.",
+  "recommended_tests": [
+    "Complete Blood Count (CBC)",
+    "Electrolyte Panel (Sodium, Potassium, Chloride)",
+    "Thyroid Function Tests (TSH)",
+    "Glucose (Fasting/Random)",
+    "Vitamin B12 and Vitamin D levels"
+  ],
+  "summary_for_patient": "You reported feeling moderate weakness throughout your body for several days, without any other specific symptoms. You also mentioned having no significant medical history or current medications. We have noted all this information and will share it with the doctor, who will further evaluate your condition and provide guidance."
+}

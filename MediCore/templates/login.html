@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Medicure — Sign In</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --bg:#f5f4ef;--surface:#fff;--border:#e2e0d8;
+      --text:#181816;--text2:#6a6963;--text3:#a8a7a0;
+      --accent:#14653d;--accent2:#1a8050;--accent-soft:#e6f4ec;--accent-text:#0b3d24;
+      --red:#c53030;--red-soft:#fff5f5;
+      --shadow:0 4px 32px rgba(0,0,0,.10),0 1px 4px rgba(0,0,0,.05);
+      --t:all .2s cubic-bezier(.4,0,.2,1);
+    }
+    [data-theme="dark"]{
+      --bg:#0e0e0c;--surface:#1a1a18;--border:#2a2a27;
+      --text:#eeecea;--text2:#9a9892;--text3:#545450;
+      --accent:#2ddb7a;--accent2:#24c46a;--accent-soft:#0a2117;--accent-text:#5fffa4;
+      --red:#f87171;--red-soft:#1e0808;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html,body{min-height:100%;font-family:'DM Sans',sans-serif;}
+    body{background:var(--bg);color:var(--text);display:flex;align-items:center;
+      justify-content:center;min-height:100vh;transition:background .3s,color .3s;padding:20px;}
+
+    .bg-blob{position:fixed;border-radius:50%;pointer-events:none;opacity:.4;}
+    .b1{width:440px;height:440px;top:-120px;left:-120px;
+      background:radial-gradient(circle,var(--accent-soft) 0%,transparent 70%);}
+    .b2{width:340px;height:340px;bottom:-80px;right:-80px;
+      background:radial-gradient(circle,#e8f4ff 0%,transparent 70%);}
+    [data-theme="dark"] .b2{background:radial-gradient(circle,#0a1a30 0%,transparent 70%);}
+
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:24px;
+      width:100%;max-width:420px;padding:40px;box-shadow:var(--shadow);
+      animation:up .5s cubic-bezier(.2,0,0,1) both;}
+    @keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+    .logo-row{display:flex;align-items:center;gap:10px;margin-bottom:28px;}
+    .logo-mark{width:32px;height:32px;background:var(--accent);border-radius:8px;
+      display:flex;align-items:center;justify-content:center;}
+    .logo-mark svg{width:16px;height:16px;}
+    .logo-name{font-family:'Fraunces',serif;font-size:20px;font-weight:500;letter-spacing:-.3px;}
+
+    .card-title{font-family:'Fraunces',serif;font-size:28px;font-weight:400;
+      letter-spacing:-.5px;margin-bottom:5px;line-height:1.2;}
+    .card-title em{font-style:italic;font-weight:300;}
+    .card-sub{font-size:14px;color:var(--text2);font-weight:300;margin-bottom:28px;line-height:1.5;}
+
+    .tabs{display:flex;background:var(--bg);border-radius:10px;padding:3px;
+      margin-bottom:22px;gap:3px;}
+    .tab{flex:1;padding:9px;text-align:center;border-radius:8px;font-size:13px;
+      font-weight:600;cursor:pointer;transition:var(--t);color:var(--text2);
+      border:none;background:transparent;font-family:'DM Sans',sans-serif;}
+    .tab.on{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.1);}
+
+    .panel{display:none;}
+    .panel.on{display:block;}
+
+    .fg{margin-bottom:15px;}
+    label{display:block;font-size:11px;font-weight:700;color:var(--text2);
+      margin-bottom:5px;letter-spacing:.4px;text-transform:uppercase;}
+    input{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:10px;
+      font-size:14px;font-family:'DM Sans',sans-serif;background:var(--bg);
+      color:var(--text);transition:var(--t);outline:none;}
+    input:focus{border-color:var(--accent);background:var(--surface);
+      box-shadow:0 0 0 3px var(--accent-soft);}
+    input::placeholder{color:var(--text3);}
+    .name-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+    .btn-main{width:100%;padding:13px;border:none;border-radius:11px;
+      background:var(--accent);color:#fff;font-size:14px;font-weight:700;
+      font-family:'DM Sans',sans-serif;cursor:pointer;transition:var(--t);
+      margin-top:3px;display:flex;align-items:center;justify-content:center;gap:8px;}
+    .btn-main:hover{background:var(--accent2);transform:translateY(-1px);
+      box-shadow:0 4px 16px rgba(20,101,61,.25);}
+    .btn-main:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none;}
+
+    .sep{display:flex;align-items:center;gap:10px;margin:18px 0;color:var(--text3);font-size:12px;}
+    .sep::before,.sep::after{content:'';flex:1;height:1px;background:var(--border);}
+
+    .btn-google{width:100%;padding:12px;border:1px solid var(--border);border-radius:11px;
+      background:var(--surface);color:var(--text);font-size:14px;font-weight:600;
+      font-family:'DM Sans',sans-serif;cursor:pointer;transition:var(--t);
+      display:flex;align-items:center;justify-content:center;gap:10px;}
+    .btn-google:hover{border-color:var(--accent);background:var(--bg);}
+    .btn-google:disabled{opacity:.55;cursor:not-allowed;}
+
+    /* message box */
+    .msgbox{border-radius:10px;padding:11px 14px;font-size:13px;margin-bottom:15px;
+      line-height:1.5;display:none;}
+    .msgbox.show{display:block;}
+    .msgbox.err{background:var(--red-soft);border:1px solid var(--red);color:var(--red);
+      animation:shake .3s ease;}
+    .msgbox.ok{background:var(--accent-soft);border:1px solid var(--accent);
+      color:var(--accent-text);}
+    [data-theme="dark"] .msgbox.ok{color:var(--accent);}
+    @keyframes shake{0%,100%{transform:translateX(0)}30%{transform:translateX(-5px)}70%{transform:translateX(5px)}}
+
+    .foot{text-align:center;font-size:12px;color:var(--text3);margin-top:18px;
+      font-weight:300;line-height:1.6;}
+    .foot a{color:var(--accent2);text-decoration:none;font-weight:500;}
+    [data-theme="dark"] .foot a{color:var(--accent);}
+
+    /* ROLE SWITCHER */
+    .role-sw{display:flex;background:var(--bg);border-radius:12px;padding:4px;
+      margin-bottom:22px;gap:3px;border:1px solid var(--border);}
+    .role-btn{flex:1;padding:10px 8px;text-align:center;border-radius:9px;
+      font-size:13px;font-weight:600;cursor:pointer;transition:var(--t);
+      color:var(--text2);border:none;background:transparent;
+      font-family:'DM Sans',sans-serif;display:flex;align-items:center;
+      justify-content:center;gap:6px;}
+    .role-btn.on{background:var(--surface);color:var(--text);
+      box-shadow:0 2px 8px rgba(0,0,0,.08);border:1px solid var(--border);}
+    .role-btn.on.doc{background:var(--accent);color:#fff;border-color:var(--accent);}
+    .role-pill{display:inline-flex;align-items:center;justify-content:center;
+      width:18px;height:18px;border-radius:50%;font-size:10px;
+      background:rgba(255,255,255,.25);}
+
+    .back-link{position:fixed;top:16px;left:16px;display:flex;align-items:center;gap:6px;
+      text-decoration:none;color:var(--text2);font-size:13px;font-weight:500;transition:var(--t);}
+    .back-link:hover{color:var(--text);}
+    .theme-pill{position:fixed;top:14px;right:16px;background:var(--surface);
+      border:1px solid var(--border);border-radius:50px;padding:6px 14px;cursor:pointer;
+      font-size:12px;color:var(--text2);font-family:'DM Sans',sans-serif;
+      font-weight:500;transition:var(--t);display:flex;align-items:center;gap:5px;}
+    .theme-pill:hover{color:var(--text);}
+
+    .spin{width:16px;height:16px;border:2.5px solid rgba(255,255,255,.3);
+      border-top-color:#fff;border-radius:50%;animation:rot .6s linear infinite;display:inline-block;}
+    .spin-g{width:16px;height:16px;border:2.5px solid var(--border);
+      border-top-color:var(--accent);border-radius:50%;animation:rot .6s linear infinite;display:inline-block;}
+    @keyframes rot{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+<div class="bg-blob b1"></div>
+<div class="bg-blob b2"></div>
+
+<a class="back-link" href="/">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+  Back to Home
+</a>
+<button class="theme-pill" onclick="toggleTheme()"><span id="ti">🌙</span><span id="tl">Dark</span></button>
+
+<div class="card">
+  <div class="logo-row">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round">
+        <path d="M12 2v4M12 18v4M5 12H1M23 12h-4"/><circle cx="12" cy="12" r="4"/>
+      </svg>
+    </div>
+    <div class="logo-name">Medicure</div>
+  </div>
+
+  <div class="card-title" id="ctitle">Welcome <em>back</em></div>
+  <div class="card-sub"  id="csub">Sign in to continue to your health dashboard.</div>
+
+  <!-- ROLE SWITCHER: Patient / Doctor -->
+  <div class="role-sw">
+    <button class="role-btn on" id="r-pat" onclick="swRole('patient')">
+      👤 Patient
+    </button>
+    <button class="role-btn doc" id="r-doc" onclick="swRole('doctor')">
+      🩺 Doctor Portal
+    </button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" id="t-in"  onclick="swTab('in')">Sign In</button>
+    <button class="tab"    id="t-up"  onclick="swTab('up')" id="t-up">Sign Up</button>
+  </div>
+
+  <div class="msgbox" id="msg"></div>
+
+  <!-- ── PATIENT SIGN IN ── -->
+  <div class="panel on" id="p-in">
+    <div class="fg">
+      <label>Email</label>
+      <input type="email" id="in-email" placeholder="you@example.com" autocomplete="email"/>
+    </div>
+    <div class="fg">
+      <label>Password</label>
+      <input type="password" id="in-pass" placeholder="Your password" autocomplete="current-password"
+        onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <button class="btn-main" id="btn-login" onclick="doLogin()">Sign In</button>
+    <div class="sep">or</div>
+    <button class="btn-google" id="btn-g-in" onclick="doGoogle()">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Continue with Google
+    </button>
+    <div style="text-align:center;margin-top:14px;">
+      <a href="#" style="font-size:12px;color:var(--text3);text-decoration:none;" onclick="swRole('doctor');return false;">
+        Doctor? <span style="color:var(--accent2);font-weight:600;">Access Doctor Portal →</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- ── PATIENT SIGN UP ── -->
+  <div class="panel" id="p-up">
+    <div class="name-row">
+      <div class="fg"><label>First Name</label><input type="text" id="up-fname" placeholder="Aarav" autocomplete="given-name"/></div>
+      <div class="fg"><label>Last Name</label><input type="text" id="up-lname" placeholder="Sharma" autocomplete="family-name"/></div>
+    </div>
+    <div class="fg"><label>Email</label><input type="email" id="up-email" placeholder="you@example.com" autocomplete="email"/></div>
+    <div class="fg">
+      <label>Password</label>
+      <input type="password" id="up-pass" placeholder="Min. 6 characters" autocomplete="new-password"
+        onkeydown="if(event.key==='Enter')doSignup()"/>
+    </div>
+    <button class="btn-main" id="btn-signup" onclick="doSignup()">Create Account</button>
+    <div class="sep">or</div>
+    <button class="btn-google" id="btn-g-up" onclick="doGoogle()">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Sign up with Google
+    </button>
+  </div>
+
+  <!-- ── DOCTOR SIGN IN ── -->
+  <div class="panel" id="dp-in">
+    <div class="fg">
+      <label>Email</label>
+      <input type="email" id="din-email" placeholder="doctor@hospital.com" autocomplete="email"/>
+    </div>
+    <div class="fg">
+      <label>Password</label>
+      <input type="password" id="din-pass" placeholder="Your password"
+        onkeydown="if(event.key==='Enter')doDocLogin()"/>
+    </div>
+    <button class="btn-main" id="btn-doc-login" onclick="doDocLogin()" style="background:var(--blue,#1d4ed8);">
+      Sign In to Doctor Portal
+    </button>
+    <div class="sep">or</div>
+    <button class="btn-google" id="btn-g-doc-in" onclick="doDocGoogle()">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Continue with Google as Doctor
+    </button>
+  </div>
+
+  <!-- ── DOCTOR REGISTER ── -->
+  <div class="panel" id="dp-up">
+    <div class="name-row">
+      <div class="fg"><label>First Name</label><input type="text" id="dup-fname" placeholder="Ananya"/></div>
+      <div class="fg"><label>Last Name</label><input type="text" id="dup-lname" placeholder="Sharma"/></div>
+    </div>
+    <div class="fg">
+      <label>Specialization</label>
+      <select id="dup-spec" style="width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:14px;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);outline:none;transition:var(--t);">
+        <option value="">Select…</option>
+        <option>General Medicine</option><option>Cardiology</option>
+        <option>Neurology</option><option>Orthopedics</option>
+        <option>Gynecology</option><option>Pediatrics</option>
+        <option>Dermatology</option><option>Psychiatry</option>
+        <option>Endocrinology</option><option>Other</option>
+      </select>
+    </div>
+    <div class="fg"><label>Medical Reg. No.</label>
+      <input type="text" id="dup-reg" placeholder="e.g. MCI-12345"/></div>
+    <div class="fg"><label>Email</label>
+      <input type="email" id="dup-email" placeholder="doctor@hospital.com"/></div>
+    <div class="fg">
+      <label>Password</label>
+      <input type="password" id="dup-pass" placeholder="Min. 6 characters"
+        onkeydown="if(event.key==='Enter')doDocSignup()"/>
+    </div>
+    <button class="btn-main" id="btn-doc-signup" onclick="doDocSignup()" style="background:var(--blue,#1d4ed8);">
+      Register as Doctor
+    </button>
+    <div class="sep">or</div>
+    <button class="btn-google" id="btn-g-doc-up" onclick="doDocGoogle()">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Register with Google as Doctor
+    </button>
+  </div>
+
+  <div class="foot" id="foot-txt">
+    By continuing you agree to our <a href="#">Terms</a> &amp; <a href="#">Privacy Policy</a>.
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script>
+  firebase.initializeApp({
+    apiKey:            "AIzaSyBE4LCdKtKlup1S4ki-NwTuzmlVWvCJfC0",
+    authDomain:        "medicore-c8b97.firebaseapp.com",
+    projectId:         "medicore-c8b97",
+    storageBucket:     "medicore-c8b97.firebasestorage.app",
+    messagingSenderId: "462450117359",
+    appId:             "1:462450117359:web:65c7d0a4a9cc2cfea2a91a"
+  });
+  const auth = firebase.auth();
+
+  // ── State ──────────────────────────────────────────────────
+  let currentRole = 'patient'; // 'patient' | 'doctor'
+  let currentTab  = 'in';      // 'in' | 'up'
+
+  // ── Helpers ────────────────────────────────────────────────
+  function msg(text, type) {
+    const el = document.getElementById('msg');
+    el.textContent = text;
+    el.className = 'msgbox ' + type + ' show';
+  }
+  function clearMsg() { document.getElementById('msg').className = 'msgbox'; }
+
+  function getRedir() {
+    const r = localStorage.getItem('redir_after_login') || '/main';
+    localStorage.removeItem('redir_after_login');
+    return r;
+  }
+
+  function errText(code) {
+    return ({
+      'auth/user-not-found':          'No account found with this email.',
+      'auth/wrong-password':          'Incorrect password. Please try again.',
+      'auth/invalid-credential':      'Incorrect email or password.',
+      'auth/invalid-email':           'Please enter a valid email address.',
+      'auth/email-already-in-use':    'Email already registered — try signing in.',
+      'auth/weak-password':           'Password must be at least 6 characters.',
+      'auth/too-many-requests':       'Too many attempts. Wait a moment and retry.',
+      'auth/popup-closed-by-user':    'Pop-up was closed before completing sign-in.',
+      'auth/popup-blocked':           'Browser blocked the pop-up. Please allow pop-ups.',
+      'auth/cancelled-popup-request': 'Sign-in cancelled.',
+      'auth/network-request-failed':  'Network error. Check your connection.',
+      'auth/operation-not-allowed':   'This sign-in method is not enabled. Contact support.',
+    })[code] || 'Something went wrong. Please try again.';
+  }
+
+  const btnLabels = {};
+  function setBusy(id, busy) {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    if (busy) {
+      if (!btnLabels[id]) btnLabels[id] = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = id.startsWith('btn-g')
+        ? '<span class="spin-g"></span>'
+        : '<span class="spin"></span>';
+    } else {
+      btn.disabled = false;
+      if (btnLabels[id]) btn.innerHTML = btnLabels[id];
+    }
+  }
+
+  // ── Role switcher ──────────────────────────────────────────
+  function swRole(role) {
+    currentRole = role;
+    const isDoc = role === 'doctor';
+
+    // Role buttons
+    document.getElementById('r-pat').classList.toggle('on', !isDoc);
+    document.getElementById('r-pat').classList.remove('doc');
+    document.getElementById('r-doc').classList.toggle('on', isDoc);
+    document.getElementById('r-doc').classList.toggle('doc', isDoc);
+
+    // Title / subtitle
+    if (isDoc) {
+      document.getElementById('ctitle').innerHTML = currentTab === 'in'
+        ? 'Doctor <em>Sign In</em>' : 'Doctor <em>Register</em>';
+      document.getElementById('csub').textContent = currentTab === 'in'
+        ? 'Access your patient dashboard and AI reports.'
+        : 'Register to join the Medicure doctor network.';
+      document.getElementById('t-up').textContent = 'Register';
+      document.getElementById('foot-txt').innerHTML =
+        'Patient? <a href="#" onclick="swRole(\'patient\');return false;">Switch to patient login →</a>';
+    } else {
+      document.getElementById('ctitle').innerHTML = currentTab === 'in'
+        ? 'Welcome <em>back</em>' : 'Create <em>account</em>';
+      document.getElementById('csub').textContent = currentTab === 'in'
+        ? 'Sign in to continue to your health dashboard.'
+        : 'Join Medicure — smart, AI-powered healthcare.';
+      document.getElementById('t-up').textContent = 'Sign Up';
+      document.getElementById('foot-txt').innerHTML =
+        'By continuing you agree to our <a href="#">Terms</a> &amp; <a href="#">Privacy Policy</a>.';
+    }
+
+    // Show correct panels
+    showPanel();
+    clearMsg();
+  }
+
+  // ── Tab switcher ───────────────────────────────────────────
+  function swTab(t) {
+    currentTab = t;
+    const isIn = t === 'in';
+    document.getElementById('t-in').classList.toggle('on', isIn);
+    document.getElementById('t-up').classList.toggle('on', !isIn);
+    showPanel();
+
+    const isDoc = currentRole === 'doctor';
+    if (isDoc) {
+      document.getElementById('ctitle').innerHTML = isIn
+        ? 'Doctor <em>Sign In</em>' : 'Doctor <em>Register</em>';
+      document.getElementById('csub').textContent = isIn
+        ? 'Access your patient dashboard and AI reports.'
+        : 'Register to join the Medicure doctor network.';
+    } else {
+      document.getElementById('ctitle').innerHTML = isIn
+        ? 'Welcome <em>back</em>' : 'Create <em>account</em>';
+      document.getElementById('csub').textContent = isIn
+        ? 'Sign in to continue to your health dashboard.'
+        : 'Join Medicure — smart, AI-powered healthcare.';
+    }
+    clearMsg();
+  }
+
+  function showPanel() {
+    const ids = ['p-in','p-up','dp-in','dp-up'];
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('on');
+    });
+    const active = currentRole === 'doctor'
+      ? (currentTab === 'in' ? 'dp-in' : 'dp-up')
+      : (currentTab === 'in' ? 'p-in'  : 'p-up');
+    document.getElementById(active).classList.add('on');
+  }
+
+  // ── PATIENT: Email Sign-in ─────────────────────────────────
+  function doLogin() {
+    clearMsg();
+    const email = document.getElementById('in-email').value.trim();
+    const pass  = document.getElementById('in-pass').value;
+    if (!email) { msg('Please enter your email.', 'err'); return; }
+    if (!pass)  { msg('Please enter your password.', 'err'); return; }
+    setBusy('btn-login', true);
+    auth.signInWithEmailAndPassword(email, pass)
+      .then(cred => {
+        const name = cred.user.displayName
+          ? cred.user.displayName.trim().split(' ')[0]
+          : cred.user.email.split('@')[0];
+        msg('Welcome back, ' + name + '! Redirecting…', 'ok');
+        setTimeout(() => { window.location.href = getRedir(); }, 900);
+      })
+      .catch(e => { msg(errText(e.code), 'err'); setBusy('btn-login', false); });
+  }
+
+  // ── PATIENT: Email Sign-up ─────────────────────────────────
+  function doSignup() {
+    clearMsg();
+    const fname = document.getElementById('up-fname').value.trim();
+    const lname = document.getElementById('up-lname').value.trim();
+    const email = document.getElementById('up-email').value.trim();
+    const pass  = document.getElementById('up-pass').value;
+    if (!fname) { msg('Please enter your first name.', 'err'); return; }
+    if (!email) { msg('Please enter your email.', 'err'); return; }
+    if (!pass)  { msg('Please enter a password.', 'err'); return; }
+    setBusy('btn-signup', true);
+    auth.createUserWithEmailAndPassword(email, pass)
+      .then(cred => {
+        const full = lname ? fname + ' ' + lname : fname;
+        return cred.user.updateProfile({ displayName: full }).then(() => {
+          msg('Account created! Welcome, ' + fname + '. Redirecting…', 'ok');
+          setTimeout(() => { window.location.href = getRedir(); }, 900);
+        });
+      })
+      .catch(e => { msg(errText(e.code), 'err'); setBusy('btn-signup', false); });
+  }
+
+  // ── PATIENT: Google ────────────────────────────────────────
+  function doGoogle() {
+    clearMsg();
+    setBusy('btn-g-in', true);
+    setBusy('btn-g-up', true);
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    auth.signInWithPopup(provider)
+      .then(result => {
+        const name = result.user.displayName
+          ? result.user.displayName.trim().split(' ')[0]
+          : result.user.email.split('@')[0];
+        msg('Welcome, ' + name + '! Redirecting…', 'ok');
+        setTimeout(() => { window.location.href = getRedir(); }, 900);
+      })
+      .catch(e => {
+        if (e.code === 'auth/popup-blocked' ||
+            e.code === 'auth/operation-not-supported-in-this-environment') {
+          msg('Opening Google sign-in…', 'ok');
+          localStorage.setItem('google_role', 'patient');
+          auth.signInWithRedirect(provider);
+        } else if (e.code !== 'auth/cancelled-popup-request' &&
+                   e.code !== 'auth/popup-closed-by-user') {
+          msg(errText(e.code), 'err');
+          setBusy('btn-g-in', false); setBusy('btn-g-up', false);
+        } else {
+          setBusy('btn-g-in', false); setBusy('btn-g-up', false);
+        }
+      });
+  }
+
+  // ── DOCTOR: Email Sign-in ──────────────────────────────────
+  function doDocLogin() {
+    clearMsg();
+    const email = document.getElementById('din-email').value.trim();
+    const pass  = document.getElementById('din-pass').value;
+    if (!email) { msg('Please enter your email.', 'err'); return; }
+    if (!pass)  { msg('Please enter your password.', 'err'); return; }
+    setBusy('btn-doc-login', true);
+    auth.signInWithEmailAndPassword(email, pass)
+      .then(cred => {
+        const rawName = cred.user.displayName && cred.user.displayName.trim()
+          ? cred.user.displayName.trim() : cred.user.email.split('@')[0];
+        const name = rawName.split(' ')[0];
+        localStorage.setItem('doctor_name', rawName);
+        localStorage.setItem('doctor_email', cred.user.email || '');
+        msg('Welcome back, Dr. ' + name + '! Redirecting…', 'ok');
+        setTimeout(() => { window.location.href = '/doctor'; }, 900);
+      })
+      .catch(e => { msg(errText(e.code), 'err'); setBusy('btn-doc-login', false); });
+  }
+
+  // ── DOCTOR: Email Register ─────────────────────────────────
+  function doDocSignup() {
+    clearMsg();
+    const fname = document.getElementById('dup-fname').value.trim();
+    const lname = document.getElementById('dup-lname').value.trim();
+    const spec  = document.getElementById('dup-spec').value;
+    const email = document.getElementById('dup-email').value.trim();
+    const pass  = document.getElementById('dup-pass').value;
+    if (!fname) { msg('Please enter your first name.', 'err'); return; }
+    if (!spec)  { msg('Please select your specialization.', 'err'); return; }
+    if (!email) { msg('Please enter your email.', 'err'); return; }
+    if (!pass)  { msg('Please enter a password.', 'err'); return; }
+    setBusy('btn-doc-signup', true);
+    auth.createUserWithEmailAndPassword(email, pass)
+      .then(cred => {
+        const full = 'Dr. ' + fname + (lname ? ' ' + lname : '');
+        return cred.user.updateProfile({ displayName: full }).then(() => {
+          localStorage.setItem('doctor_name', full);
+          localStorage.setItem('doctor_email', cred.user.email || '');
+          msg('Welcome, ' + full + '! Redirecting to your portal…', 'ok');
+          setTimeout(() => { window.location.href = '/doctor'; }, 900);
+        });
+      })
+      .catch(e => { msg(errText(e.code), 'err'); setBusy('btn-doc-signup', false); });
+  }
+
+  // ── DOCTOR: Google ─────────────────────────────────────────
+  function doDocGoogle() {
+    clearMsg();
+    setBusy('btn-g-doc-in', true);
+    setBusy('btn-g-doc-up', true);
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    auth.signInWithPopup(provider)
+      .then(result => {
+        const rawName = result.user.displayName && result.user.displayName.trim()
+          ? result.user.displayName.trim() : result.user.email.split('@')[0];
+        localStorage.setItem('doctor_name', rawName);
+        localStorage.setItem('doctor_email', result.user.email || '');
+        const name = rawName.split(' ')[0];
+        msg('Welcome, Dr. ' + name + '! Redirecting…', 'ok');
+        setTimeout(() => { window.location.href = '/doctor'; }, 900);
+      })
+      .catch(e => {
+        if (e.code === 'auth/popup-blocked' ||
+            e.code === 'auth/operation-not-supported-in-this-environment') {
+          msg('Opening Google sign-in…', 'ok');
+          localStorage.setItem('google_role', 'doctor');
+          auth.signInWithRedirect(provider);
+        } else if (e.code !== 'auth/cancelled-popup-request' &&
+                   e.code !== 'auth/popup-closed-by-user') {
+          msg(errText(e.code), 'err');
+          setBusy('btn-g-doc-in', false); setBusy('btn-g-doc-up', false);
+        } else {
+          setBusy('btn-g-doc-in', false); setBusy('btn-g-doc-up', false);
+        }
+      });
+  }
+
+  // ── Handle redirect result (popup fallback) ────────────────
+  auth.getRedirectResult()
+    .then(result => {
+      if (result && result.user) {
+        const role = localStorage.getItem('google_role') || 'patient';
+        localStorage.removeItem('google_role');
+        const name = result.user.displayName
+          ? result.user.displayName.trim().split(' ')[0]
+          : result.user.email.split('@')[0];
+        if (role === 'doctor') {
+          msg('Welcome, Dr. ' + name + '! Redirecting…', 'ok');
+          setTimeout(() => { window.location.href = '/doctor'; }, 900);
+        } else {
+          msg('Welcome, ' + name + '! Redirecting…', 'ok');
+          setTimeout(() => { window.location.href = getRedir(); }, 900);
+        }
+      }
+    })
+    .catch(e => { if (e.code) msg(errText(e.code), 'err'); });
+
+  // ── Theme ──────────────────────────────────────────────────
+  function toggleTheme() {
+    const d = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.documentElement.setAttribute('data-theme', d ? 'light' : 'dark');
+    document.getElementById('ti').textContent = d ? '🌙' : '☀️';
+    document.getElementById('tl').textContent = d ? 'Dark' : 'Light';
+  }
+
+  // ── Init: if URL has ?role=doctor open doctor panel ────────
+  (function() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('role') === 'doctor') swRole('doctor');
+  })();
+</script>
+</body>
+</html>

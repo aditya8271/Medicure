@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <title>NOVA — Medicure</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --bg:#f7f6f2;--bg2:#eeede8;--surface:#fff;--surface2:#f9f9f7;
+      --border:#e4e3dc;--text:#1c1c1a;--text2:#6b6a65;--text3:#a09f9a;
+      --accent:#1a6b4a;--accent2:#228c60;--accent-soft:#e8f5ee;--accent-text:#0d4a31;
+      --blue:#2563eb;--blue-soft:#eff6ff;--blue-text:#1e40af;
+      --amber:#d97706;--amber-soft:#fffbeb;
+      --red:#dc2626;--red-soft:#fef2f2;
+      --coral:#e55a2b;--coral-soft:#fdf0eb;
+      --shadow:0 1px 3px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.05);
+      --nav-h:62px;--r:14px;--rsm:9px;
+      --t:all .25s cubic-bezier(.4,0,.2,1);
+    }
+    [data-theme="dark"]{
+      --bg:#111110;--bg2:#1a1a18;--surface:#1e1e1c;--surface2:#252523;
+      --border:#2e2e2b;--text:#f0efea;--text2:#9e9d98;--text3:#5a5a56;
+      --accent:#34d882;--accent2:#2bc970;--accent-soft:#0d2e1e;--accent-text:#6effa8;
+      --blue:#60a5fa;--blue-soft:#1e3a5f22;--blue-text:#93c5fd;
+      --amber:#fbbf24;--amber-soft:#2d200a22;
+      --red:#f87171;--red-soft:#2d0f0f22;
+      --coral:#fb8c6a;--coral-soft:#2d150a22;
+      --shadow:0 1px 3px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.2);
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html{height:100%;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);
+      min-height:100vh;display:flex;flex-direction:column;
+      transition:background .3s,color .3s;overflow-x:hidden;}
+
+    /* NAV */
+    nav{height:var(--nav-h);background:var(--surface);
+      border-bottom:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 16px;flex-shrink:0;box-shadow:var(--shadow);position:sticky;top:0;z-index:100;}
+    .nav-l{display:flex;align-items:center;gap:10px;}
+    .back{width:34px;height:34px;border-radius:9px;background:var(--bg2);
+      border:1px solid var(--border);display:flex;align-items:center;
+      justify-content:center;cursor:pointer;font-size:18px;
+      text-decoration:none;color:var(--text);transition:var(--t);}
+    .back:hover{background:var(--border);}
+    .nova-av{width:40px;height:40px;border-radius:12px;background:var(--coral);
+      display:flex;align-items:center;justify-content:center;font-size:20px;
+      position:relative;flex-shrink:0;}
+    .nova-pulse{position:absolute;inset:-3px;border-radius:14px;
+      border:2px solid var(--coral);opacity:.3;animation:npulse 2s ease infinite;}
+    @keyframes npulse{0%,100%{transform:scale(1);opacity:.3}50%{transform:scale(1.1);opacity:.08}}
+    .nova-online{position:absolute;bottom:1px;right:1px;width:10px;height:10px;
+      border-radius:50%;background:#22c55e;border:2px solid var(--surface);}
+    .agent-meta{display:flex;flex-direction:column;gap:1px;}
+    .agent-nm{font-family:'Fraunces',serif;font-size:16px;font-weight:500;line-height:1;}
+    .agent-st{font-size:11px;color:var(--coral);font-weight:600;}
+    .nav-r{display:flex;align-items:center;gap:6px;}
+    .ico-btn{width:34px;height:34px;border-radius:9px;background:var(--bg2);
+      border:1px solid var(--border);display:flex;align-items:center;
+      justify-content:center;cursor:pointer;font-size:15px;transition:var(--t);}
+    .ico-btn:hover{background:var(--border);}
+    .doc-badge{background:var(--coral-soft);color:var(--coral);
+      border:1px solid var(--coral);border-radius:20px;
+      padding:4px 12px;font-size:11px;font-weight:700;letter-spacing:.3px;}
+
+    /* MAIN */
+    main{max-width:800px;margin:0 auto;padding:20px 16px 40px;width:100%;}
+
+    /* SECTION TITLE */
+    .sec-title{font-family:'Fraunces',serif;font-size:18px;font-weight:500;
+      margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+
+    /* ── RECORD SECTION ── */
+    .record-card{background:var(--surface);border:1px solid var(--border);
+      border-radius:20px;padding:28px;text-align:center;
+      margin-bottom:20px;box-shadow:var(--shadow);animation:fup .4s ease;}
+    @keyframes fup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+    .record-title{font-family:'Fraunces',serif;font-size:20px;font-weight:500;
+      margin-bottom:6px;}
+    .record-sub{font-size:13px;color:var(--text2);margin-bottom:24px;line-height:1.6;}
+
+    /* Big record button */
+    .rec-btn-wrap{display:flex;flex-direction:column;align-items:center;gap:16px;
+      margin-bottom:24px;}
+    .rec-btn{width:90px;height:90px;border-radius:50%;border:none;
+      cursor:pointer;display:flex;align-items:center;justify-content:center;
+      font-size:36px;transition:var(--t);position:relative;}
+    .rec-btn.idle{background:var(--coral);box-shadow:0 4px 20px rgba(229,90,43,.3);}
+    .rec-btn.idle:hover{transform:scale(1.06);box-shadow:0 6px 28px rgba(229,90,43,.4);}
+    .rec-btn.recording{background:var(--red);
+      animation:recpulse 1.2s ease infinite;}
+    @keyframes recpulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.4)}70%{box-shadow:0 0 0 20px rgba(220,38,38,0)}}
+    .rec-btn.processing{background:var(--blue);cursor:not-allowed;}
+    .rec-label{font-size:13px;font-weight:600;color:var(--text2);}
+
+    /* Timer */
+    .timer-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;}
+    .timer-ring{width:70px;height:70px;position:relative;}
+    .timer-ring svg{transform:rotate(-90deg);}
+    .timer-ring circle{fill:none;stroke-width:4;}
+    .timer-bg{stroke:var(--border);}
+    .timer-fill{stroke:var(--coral);stroke-linecap:round;
+      transition:stroke-dashoffset .5s ease;stroke-dasharray:188;stroke-dashoffset:0;}
+    .timer-fill.warning{stroke:var(--amber);}
+    .timer-fill.urgent{stroke:var(--red);}
+    .timer-num{position:absolute;inset:0;display:flex;align-items:center;
+      justify-content:center;font-size:16px;font-weight:700;font-family:'Fraunces',serif;}
+    .timer-label{font-size:11px;color:var(--text3);font-weight:500;}
+
+    /* Waveform */
+    .waveform{display:flex;align-items:center;justify-content:center;
+      gap:3px;height:40px;margin:12px 0;}
+    .wave-bar{width:3px;border-radius:2px;background:var(--coral);
+      transition:height .1s ease;}
+    .wave-bar.idle{height:4px;background:var(--border);}
+
+    /* Transcription box */
+    .transcript-box{background:var(--bg);border:1px solid var(--border);
+      border-radius:var(--r);padding:14px;text-align:left;margin-top:16px;
+      min-height:80px;font-size:13px;color:var(--text2);line-height:1.6;
+      transition:var(--t);}
+    .transcript-box.active{border-color:var(--coral);background:var(--surface);}
+    .transcript-placeholder{color:var(--text3);font-style:italic;}
+
+    /* Manual input */
+    .manual-wrap{margin-top:12px;}
+    .manual-toggle{font-size:12px;color:var(--coral);font-weight:600;
+      cursor:pointer;background:none;border:none;font-family:'DM Sans',sans-serif;
+      transition:var(--t);}
+    .manual-toggle:hover{opacity:.7;}
+    .manual-textarea{width:100%;margin-top:8px;padding:12px;
+      background:var(--bg);border:1.5px solid var(--border);
+      border-radius:var(--r);font-family:'DM Sans',sans-serif;
+      font-size:13px;color:var(--text);outline:none;resize:vertical;
+      min-height:80px;transition:var(--t);}
+    .manual-textarea:focus{border-color:var(--coral);background:var(--surface);}
+
+    /* Generate button */
+    .gen-btn{width:100%;padding:13px;background:var(--coral);color:#fff;
+      border:none;border-radius:var(--rsm);font-family:'DM Sans',sans-serif;
+      font-size:15px;font-weight:600;cursor:pointer;transition:var(--t);
+      display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;}
+    .gen-btn:hover{opacity:.9;transform:translateY(-1px);}
+    .gen-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+    /* ── SOAP NOTE DISPLAY ── */
+    .soap-section{display:none;animation:fup .4s ease;}
+    .soap-section.show{display:block;}
+
+    .soap-header{background:var(--surface);border:1px solid var(--border);
+      border-radius:16px 16px 0 0;padding:16px 20px;
+      border-bottom:none;display:flex;align-items:center;justify-content:space-between;}
+    .soap-title{font-family:'Fraunces',serif;font-size:17px;font-weight:500;
+      display:flex;align-items:center;gap:8px;}
+    .soap-meta{font-size:12px;color:var(--text3);}
+    .soap-actions{display:flex;gap:8px;}
+    .soap-act-btn{padding:7px 14px;border-radius:8px;font-size:12px;font-weight:600;
+      font-family:'DM Sans',sans-serif;cursor:pointer;transition:var(--t);border:none;}
+    .sab-approve{background:var(--accent);color:#fff;}
+    .sab-approve:hover{background:var(--accent2);}
+    .sab-edit{background:var(--surface2);color:var(--text2);border:1px solid var(--border);}
+    .sab-edit:hover{border-color:var(--coral);}
+
+    .soap-body{background:var(--surface);border:1px solid var(--border);
+      border-radius:0 0 16px 16px;overflow:hidden;}
+
+    .soap-block{border-bottom:1px solid var(--border);}
+    .soap-block:last-child{border-bottom:none;}
+    .soap-block-head{padding:12px 20px;background:var(--bg2);
+      display:flex;align-items:center;gap:8px;cursor:pointer;
+      transition:var(--t);}
+    .soap-block-head:hover{background:var(--border);}
+    .soap-block-icon{font-size:16px;}
+    .soap-block-title{font-size:13px;font-weight:700;color:var(--text);
+      text-transform:uppercase;letter-spacing:.4px;flex:1;}
+    .soap-block-badge{font-size:11px;font-weight:600;padding:2px 8px;
+      border-radius:20px;background:var(--accent-soft);color:var(--accent-text);}
+    [data-theme="dark"] .soap-block-badge{color:var(--accent);}
+    .soap-block-content{padding:14px 20px;font-size:13px;color:var(--text2);line-height:1.7;}
+    .soap-row{display:flex;gap:8px;margin-bottom:6px;align-items:flex-start;}
+    .soap-dot{width:5px;height:5px;border-radius:50%;margin-top:6px;flex-shrink:0;}
+
+    /* Medicine cards in SOAP */
+    .med-card{background:var(--bg);border:1px solid var(--border);
+      border-radius:var(--rsm);padding:10px 12px;margin-bottom:8px;
+      display:flex;gap:12px;align-items:flex-start;}
+    .med-ico{font-size:20px;flex-shrink:0;}
+    .med-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px;}
+    .med-detail{font-size:12px;color:var(--text2);}
+    .med-badge{display:inline-block;font-size:10px;font-weight:700;
+      padding:2px 7px;border-radius:20px;margin-top:4px;
+      background:var(--blue-soft);color:var(--blue-text);}
+    [data-theme="dark"] .med-badge{color:var(--blue);}
+
+    /* ── RECORDS SECTION ── */
+    .records-section{margin-top:24px;animation:fup .5s ease .1s both;}
+    .records-empty{background:var(--surface);border:1px solid var(--border);
+      border-radius:var(--r);padding:28px;text-align:center;color:var(--text3);}
+    .record-item{background:var(--surface);border:1px solid var(--border);
+      border-radius:var(--r);padding:14px 16px;margin-bottom:10px;
+      cursor:pointer;transition:var(--t);display:flex;align-items:center;gap:14px;}
+    .record-item:hover{border-color:var(--coral);transform:translateX(3px);}
+    .rec-date{min-width:44px;height:44px;background:var(--coral-soft);
+      border-radius:9px;display:flex;flex-direction:column;
+      align-items:center;justify-content:center;flex-shrink:0;}
+    .rec-day{font-size:15px;font-weight:700;color:var(--coral);line-height:1;}
+    .rec-mon{font-size:9px;font-weight:700;color:var(--coral);text-transform:uppercase;}
+    .rec-info{flex:1;}
+    .rec-diag{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;}
+    .rec-sum{font-size:12px;color:var(--text3);}
+    .rec-meds{font-size:11px;color:var(--coral);font-weight:600;margin-top:3px;}
+    .rec-arrow{color:var(--text3);font-size:16px;}
+
+    /* Spinner */
+    .spin{width:18px;height:18px;border:2px solid rgba(255,255,255,.3);
+      border-top-color:#fff;border-radius:50%;animation:rot .7s linear infinite;display:inline-block;}
+    @keyframes rot{to{transform:rotate(360deg)}}
+
+    /* Toast */
+    .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+      background:var(--text);color:var(--bg);padding:10px 20px;
+      border-radius:22px;font-size:13px;font-weight:500;
+      opacity:0;transition:opacity .3s;pointer-events:none;z-index:400;white-space:nowrap;}
+    .toast.show{opacity:1;}
+
+    .hidden{display:none!important;}
+
+    @media(max-width:480px){
+      .rec-btn{width:76px;height:76px;font-size:30px;}
+      .soap-header{flex-direction:column;gap:10px;align-items:flex-start;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-l">
+    <a href="/dashboard" class="back">←</a>
+    <div class="nova-av">
+      🎙️
+      <div class="nova-pulse"></div>
+      <div class="nova-online"></div>
+    </div>
+    <div class="agent-meta">
+      <div class="agent-nm">NOVA</div>
+      <div class="agent-st" id="st">Voice Documentation Agent</div>
+    </div>
+  </div>
+  <div class="nav-r">
+    <span class="doc-badge">📋 Doctor</span>
+    <div class="ico-btn" onclick="toggleTheme()"><span id="ti">🌙</span></div>
+    <div class="ico-btn" onclick="scrollToRecords()" title="View Records">📁</div>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ── RECORD SECTION ── -->
+  <div class="record-card">
+    <div class="record-title">Voice Documentation</div>
+    <div class="record-sub">
+      Tap record, describe the consultation verbally.<br/>
+      NOVA will generate a complete SOAP medical note automatically.
+    </div>
+
+    <!-- Waveform -->
+    <div class="waveform" id="waveform">
+      <div class="wave-bar idle" id="w1"></div>
+      <div class="wave-bar idle" id="w2"></div>
+      <div class="wave-bar idle" id="w3"></div>
+      <div class="wave-bar idle" id="w4"></div>
+      <div class="wave-bar idle" id="w5"></div>
+      <div class="wave-bar idle" id="w6"></div>
+      <div class="wave-bar idle" id="w7"></div>
+      <div class="wave-bar idle" id="w8"></div>
+      <div class="wave-bar idle" id="w9"></div>
+      <div class="wave-bar idle" id="w10"></div>
+      <div class="wave-bar idle" id="w11"></div>
+      <div class="wave-bar idle" id="w12"></div>
+    </div>
+
+    <!-- Record button + timer -->
+    <div class="rec-btn-wrap">
+      <button class="rec-btn idle" id="rec-btn" onclick="toggleRecord()">🎤</button>
+      <span class="rec-label" id="rec-label">Tap to Record</span>
+    </div>
+
+    <!-- Timer ring (shown when recording) -->
+    <div class="timer-wrap hidden" id="timer-wrap">
+      <div class="timer-ring">
+        <svg width="70" height="70" viewBox="0 0 70 70">
+          <circle class="timer-bg" cx="35" cy="35" r="30"/>
+          <circle class="timer-fill" id="timer-circle" cx="35" cy="35" r="30"/>
+        </svg>
+        <div class="timer-num" id="timer-num">60</div>
+      </div>
+      <div class="timer-label" id="timer-label">seconds remaining</div>
+    </div>
+
+    <!-- Transcription display -->
+    <div class="transcript-box" id="transcript-box">
+      <span class="transcript-placeholder" id="transcript-placeholder">
+        Your speech will appear here as you speak...
+      </span>
+      <span id="transcript-text" style="display:none;"></span>
+    </div>
+
+    <!-- Manual input toggle -->
+    <div class="manual-wrap">
+      <button class="manual-toggle" onclick="toggleManual()">
+        ✏️ Or type manually instead
+      </button>
+      <textarea
+        class="manual-textarea hidden"
+        id="manual-input"
+        placeholder="Type the consultation notes manually here... (Hindi or English)"
+        rows="4"
+      ></textarea>
+    </div>
+
+    <!-- Generate SOAP button -->
+    <button class="gen-btn" id="gen-btn" onclick="generateSOAP()" disabled>
+      📋 Generate SOAP Note
+    </button>
+  </div>
+
+  <!-- ── SOAP NOTE SECTION ── -->
+  <div class="soap-section" id="soap-section">
+    <div class="sec-title">📋 Generated SOAP Note</div>
+
+    <div class="soap-header">
+      <div>
+        <div class="soap-title">📋 Medical Note</div>
+        <div class="soap-meta" id="soap-meta">Generated just now</div>
+      </div>
+      <div class="soap-actions">
+        <button class="soap-act-btn sab-edit" onclick="editSOAP()">✏️ Edit</button>
+        <button class="soap-act-btn sab-approve" onclick="approveSOAP()">✅ Approve & Save</button>
+      </div>
+    </div>
+
+    <div class="soap-body" id="soap-body">
+      <!-- Filled by JS -->
+    </div>
+  </div>
+
+  <!-- ── RECORDS SECTION ── -->
+  <div class="records-section" id="records-section">
+    <div class="sec-title">📁 Patient Records</div>
+    <div id="records-list">
+      <div class="records-empty">
+        <div style="font-size:32px;margin-bottom:8px;">📭</div>
+        <div style="font-size:13px;">No records yet. Generate your first SOAP note above.</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──
+let isRecording = false;
+let recognition = null;
+let timerInterval = null;
+let waveInterval = null;
+let timeLeft = 60;
+let currentTranscript = '';
+let currentSOAP = null;
+let isManualMode = false;
+const CIRCUMFERENCE = 2 * Math.PI * 30; // 188.4
+
+// ── INIT ──
+window.onload = () => {
+  loadRecords();
+};
+
+// ── THEME ──
+function toggleTheme() {
+  const d = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', d ? 'light' : 'dark');
+  document.getElementById('ti').textContent = d ? '🌙' : '☀️';
+}
+
+// ── TOGGLE RECORD ──
+function toggleRecord() {
+  if (isRecording) stopRecord();
+  else startRecord();
+}
+
+// ── START RECORDING ──
+function startRecord() {
+  if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+    showToast('Voice not supported. Please use Chrome or type manually.');
+    document.getElementById('manual-input').classList.remove('hidden');
+    return;
+  }
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.lang = 'hi-IN';
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    isRecording = true;
+    currentTranscript = '';
+    updateRecordUI('recording');
+    startTimer();
+    startWaveform();
+    document.getElementById('st').textContent = '🎤 Recording...';
+  };
+
+  recognition.onresult = (e) => {
+    let interim = '';
+    let final = '';
+
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) final += t + ' ';
+      else interim += t;
+    }
+
+    currentTranscript += final;
+    const display = currentTranscript + interim;
+
+    document.getElementById('transcript-placeholder').style.display = 'none';
+    document.getElementById('transcript-text').style.display = 'block';
+    document.getElementById('transcript-text').textContent = display;
+    document.getElementById('transcript-box').classList.add('active');
+    document.getElementById('gen-btn').disabled = false;
+  };
+
+  recognition.onerror = (e) => {
+    if (e.error !== 'aborted' && e.error !== 'no-speech') {
+      showToast('Voice error: ' + e.error + '. Try typing manually.');
+    }
+    stopRecord();
+  };
+
+  recognition.onend = () => {
+    if (isRecording) stopRecord();
+  };
+
+  recognition.start();
+}
+
+// ── STOP RECORDING ──
+function stopRecord() {
+  isRecording = false;
+  recognition?.stop();
+  clearInterval(timerInterval);
+  clearInterval(waveInterval);
+  updateRecordUI('idle');
+  resetWaveform();
+  document.getElementById('st').textContent = 'Voice Documentation Agent';
+  document.getElementById('timer-wrap').classList.add('hidden');
+
+  if (currentTranscript.trim()) {
+    document.getElementById('gen-btn').disabled = false;
+  }
+}
+
+// ── UPDATE RECORD UI ──
+function updateRecordUI(state) {
+  const btn = document.getElementById('rec-btn');
+  const label = document.getElementById('rec-label');
+  const timerWrap = document.getElementById('timer-wrap');
+
+  btn.className = `rec-btn ${state}`;
+
+  if (state === 'recording') {
+    btn.textContent = '⏹';
+    label.textContent = 'Tap to Stop';
+    timerWrap.classList.remove('hidden');
+  } else if (state === 'processing') {
+    btn.textContent = '⏳';
+    label.textContent = 'Processing...';
+    timerWrap.classList.add('hidden');
+  } else {
+    btn.textContent = '🎤';
+    label.textContent = 'Tap to Record';
+    timerWrap.classList.add('hidden');
+  }
+}
+
+// ── TIMER ──
+function startTimer() {
+  timeLeft = 60;
+  updateTimerDisplay(60);
+
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay(timeLeft);
+
+    if (timeLeft <= 0) {
+      stopRecord();
+      showToast('60 seconds reached — stopping recording');
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay(secs) {
+  const num = document.getElementById('timer-num');
+  const circle = document.getElementById('timer-circle');
+  const label = document.getElementById('timer-label');
+
+  num.textContent = secs;
+  label.textContent = secs === 1 ? 'second remaining' : 'seconds remaining';
+
+  const offset = CIRCUMFERENCE * (1 - secs / 60);
+  circle.style.strokeDashoffset = offset;
+
+  circle.className = 'timer-fill';
+  if (secs <= 10) circle.classList.add('urgent');
+  else if (secs <= 20) circle.classList.add('warning');
+}
+
+// ── WAVEFORM ──
+function startWaveform() {
+  const bars = document.querySelectorAll('.wave-bar');
+  bars.forEach(b => b.classList.remove('idle'));
+
+  waveInterval = setInterval(() => {
+    bars.forEach(b => {
+      const h = Math.random() * 32 + 4;
+      b.style.height = h + 'px';
+    });
+  }, 120);
+}
+
+function resetWaveform() {
+  clearInterval(waveInterval);
+  const bars = document.querySelectorAll('.wave-bar');
+  bars.forEach(b => { b.style.height = '4px'; b.classList.add('idle'); });
+}
+
+// ── MANUAL INPUT ──
+function toggleManual() {
+  isManualMode = !isManualMode;
+  const ta = document.getElementById('manual-input');
+  ta.classList.toggle('hidden', !isManualMode);
+  if (isManualMode) ta.focus();
+
+  ta.addEventListener('input', () => {
+    document.getElementById('gen-btn').disabled = ta.value.trim().length < 10;
+  });
+}
+
+// ── GENERATE SOAP ──
+async function generateSOAP() {
+  const manualText = document.getElementById('manual-input').value.trim();
+  const transcriptText = currentTranscript.trim();
+  const text = manualText || transcriptText;
+
+  if (!text) {
+    showToast('Please record or type consultation notes first.');
+    return;
+  }
+
+  const btn = document.getElementById('gen-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> Generating SOAP Note...';
+  document.getElementById('st').textContent = 'Generating note...';
+
+  // Load patient context
+  const patientSummary = localStorage.getItem('patient_summary');
+  const patientContext = patientSummary ? JSON.parse(patientSummary) : null;
+
+  try {
+    const res = await fetch('/api/nova/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        transcription: text,
+        patient_context: patientContext
+      })
+    });
+
+    const result = await res.json();
+
+    btn.disabled = false;
+    btn.innerHTML = '📋 Generate SOAP Note';
+    document.getElementById('st').textContent = 'Voice Documentation Agent';
+
+    if (result.success) {
+      currentSOAP = result.soap;
+      renderSOAP(result.soap);
+      showToast('SOAP note generated successfully!');
+    } else {
+      showToast('Error: ' + (result.error || 'Generation failed'));
+    }
+
+  } catch (e) {
+    btn.disabled = false;
+    btn.innerHTML = '📋 Generate SOAP Note';
+    showToast('Connection error. Please try again.');
+  }
+}
+
+// ── RENDER SOAP ──
+function renderSOAP(soap) {
+  const note = soap.soap_note || {};
+  const sub = note.subjective || {};
+  const obj = note.objective || {};
+  const ass = note.assessment || {};
+  const plan = note.plan || {};
+
+  const now = new Date();
+  document.getElementById('soap-meta').textContent =
+    `${now.toLocaleDateString()} at ${now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} · ${soap.language_detected || 'English'} · ${soap.confidence || 'medium'} confidence`;
+
+  const body = document.getElementById('soap-body');
+
+  body.innerHTML = `
+    <!-- S: Subjective -->
+    <div class="soap-block">
+      <div class="soap-block-head" onclick="toggleBlock(this)">
+        <span class="soap-block-icon">🗣️</span>
+        <span class="soap-block-title">S — Subjective</span>
+        <span class="soap-block-badge">Patient Reports</span>
+        <span style="color:var(--text3);font-size:14px;">▼</span>
+      </div>
+      <div class="soap-block-content">
+        <div class="soap-row">
+          <div class="soap-dot" style="background:var(--blue);"></div>
+          <div><strong>Chief Complaint:</strong> ${sub.chief_complaint || '—'}</div>
+        </div>
+        <div class="soap-row">
+          <div class="soap-dot" style="background:var(--blue);"></div>
+          <div><strong>History:</strong> ${sub.history_of_present_illness || '—'}</div>
+        </div>
+        ${sub.symptoms?.length ? `
+        <div class="soap-row">
+          <div class="soap-dot" style="background:var(--blue);"></div>
+          <div><strong>Symptoms:</strong> ${sub.symptoms.join(', ')}</div>
+        </div>` : ''}
+        ${sub.duration ? `
+        <div class="soap-row">
+          <div class="soap-dot" style="background:var(--blue);"></div>
+          <div><strong>Duration:</strong> ${sub.duration}</div>
+        </div>` : ''}
+      </div>
+    </div>
+
+    <!-- O: Objective -->
+    <div class="soap-block">
+      <div class="soap-block-head" onclick="toggleBlock(this)">
+        <span class="soap-block-icon">🔬</span>
+        <span class="soap-block-title">O — Objective</span>
+        <span class="soap-block-badge">Clinical Findings</span>
+        <span style="color:var(--text3);font-size:14px;">▼</span>
+      </div>
+      <div class="soap-block-content">
+        ${buildVitals(obj.vitals || {})}
+        ${obj.examination_findings ? `
+        <div class="soap-row" style="margin-top:6px;">
+          <div class="soap-dot" style="background:var(--accent);"></div>
+          <div><strong>Examination:</strong> ${obj.examination_findings}</div>
+        </div>` : ''}
+        ${obj.investigations?.length ? `
+        <div class="soap-row">
+          <div class="soap-dot" style="background:var(--accent);"></div>
+          <div><strong>Investigations:</strong> ${obj.investigations.join(', ')}</div>
+        </div>` : ''}
+      </div>
+    </div>
+
+    <!-- A: Assessment -->
+    <div class="soap-block">
+      <div class="soap-block-head" onclick="toggleBlock(this)">
+        <span class="soap-block-icon">🔍</span>
+        <span class="soap-block-title">A — Assessment</span>
+        <span class="soap-block-badge">Diagnosis</span>
+        <span style="color:var(--text3);font-size:14px;">▼</span>
+      </div>
+      <div class="soap-block-content">
+        <div class="soap-row">
+          <div class="soap-dot" style="background:var(--coral);"></div>
+          <div><strong>Primary Diagnosis:</strong> ${ass.primary_diagnosis || soap.diagnosis || '—'}</div>
+        </div>
+        ${ass.secondary_diagnoses?.length ? `
+        <div class="soap-row">
+          <div class="soap-dot" style="background:var(--coral);"></div>
+          <div><strong>Secondary:</strong> ${ass.secondary_diagnoses.join(', ')}</div>
+        </div>` : ''}
+        ${ass.clinical_impression ? `
+        <div class="soap-row">
+          <div class="soap-dot" style="background:var(--coral);"></div>
+          <div><strong>Impression:</strong> ${ass.clinical_impression}</div>
+        </div>` : ''}
+      </div>
+    </div>
+
+    <!-- P: Plan -->
+    <div class="soap-block">
+      <div class="soap-block-head" onclick="toggleBlock(this)">
+        <span class="soap-block-icon">💊</span>
+        <span class="soap-block-title">P — Plan</span>
+        <span class="soap-block-badge">${(plan.medicines || []).length} medicines</span>
+        <span style="color:var(--text3);font-size:14px;">▼</span>
+      </div>
+      <div class="soap-block-content">
+        ${buildMedicines(plan.medicines || [])}
+        ${plan.investigations_ordered?.length ? `
+        <div class="soap-row" style="margin-top:8px;">
+          <div class="soap-dot" style="background:var(--blue);"></div>
+          <div><strong>Tests Ordered:</strong> ${plan.investigations_ordered.join(', ')}</div>
+        </div>` : ''}
+        ${plan.lifestyle_advice?.length ? `
+        <div class="soap-row">
+          <div class="soap-dot" style="background:var(--accent);"></div>
+          <div><strong>Lifestyle:</strong> ${plan.lifestyle_advice.join(' · ')}</div>
+        </div>` : ''}
+        ${plan.follow_up ? `
+        <div class="soap-row">
+          <div class="soap-dot" style="background:var(--amber);"></div>
+          <div><strong>Follow up:</strong> ${plan.follow_up}</div>
+        </div>` : ''}
+        ${plan.special_instructions ? `
+        <div class="soap-row">
+          <div class="soap-dot" style="background:var(--amber);"></div>
+          <div><strong>Special Instructions:</strong> ${plan.special_instructions}</div>
+        </div>` : ''}
+      </div>
+    </div>
+  `;
+
+  document.getElementById('soap-section').classList.add('show');
+  document.getElementById('soap-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function buildVitals(v) {
+  const items = [
+    ['BP', v.bp], ['Pulse', v.pulse], ['Temp', v.temperature],
+    ['Weight', v.weight], ['SpO2', v.spo2], ['Other', v.other]
+  ].filter(([_, val]) => val);
+
+  if (!items.length) return '<div style="color:var(--text3);font-size:12px;">No vitals recorded</div>';
+
+  return `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+    ${items.map(([k, v]) => `
+      <div style="background:var(--bg2);border-radius:7px;padding:5px 10px;font-size:12px;">
+        <span style="color:var(--text3);">${k}: </span>
+        <strong>${v}</strong>
+      </div>`).join('')}
+  </div>`;
+}
+
+function buildMedicines(meds) {
+  if (!meds.length) return '<div style="color:var(--text3);font-size:12px;">No medicines prescribed</div>';
+
+  return meds.map(m => `
+    <div class="med-card">
+      <div class="med-ico">💊</div>
+      <div style="flex:1;">
+        <div class="med-name">${m.name}</div>
+        <div class="med-detail">
+          ${m.dose ? m.dose : ''} ${m.frequency ? '· ' + m.frequency : ''} ${m.duration ? '· ' + m.duration : ''}
+        </div>
+        ${m.instructions ? `<div class="med-detail" style="color:var(--amber);">${m.instructions}</div>` : ''}
+        ${m.route ? `<span class="med-badge">${m.route}</span>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleBlock(head) {
+  const content = head.nextElementSibling;
+  const arrow = head.querySelector('span:last-child');
+  const isOpen = content.style.display !== 'none';
+  content.style.display = isOpen ? 'none' : 'block';
+  arrow.textContent = isOpen ? '▶' : '▼';
+}
+
+// ── APPROVE SOAP ──
+async function approveSOAP() {
+  if (!currentSOAP) return;
+
+  try {
+    const res = await fetch('/api/nova/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ soap: currentSOAP })
+    });
+
+    const result = await res.json();
+
+    if (result.success) {
+      showToast('✅ Note saved to patient records!');
+      loadRecords();
+
+      // Update medicines in localStorage for main page
+      const existingMeds = JSON.parse(localStorage.getItem('active_medicines') || '[]');
+      const newMeds = currentSOAP.medicines_list || [];
+      const allMeds = [...new Set([...existingMeds, ...newMeds])];
+      localStorage.setItem('active_medicines', JSON.stringify(allMeds));
+
+      // Save latest record info
+      localStorage.setItem('latest_record', JSON.stringify({
+        date: new Date().toLocaleDateString(),
+        diagnosis: currentSOAP.diagnosis || 'See note',
+        summary: currentSOAP.summary_line || '',
+        medicines: newMeds,
+        follow_up: currentSOAP.follow_up_date || ''
+      }));
+
+      document.querySelector('.sab-approve').textContent = '✅ Saved!';
+      setTimeout(() => {
+        document.querySelector('.sab-approve').textContent = '✅ Approve & Save';
+      }, 2000);
+
+    } else {
+      showToast('Save failed: ' + (result.error || 'Unknown error'));
+    }
+  } catch (e) {
+    showToast('Connection error. Please try again.');
+  }
+}
+
+// ── EDIT SOAP ──
+function editSOAP() {
+  showToast('Edit mode — update the transcript and regenerate.');
+  document.getElementById('manual-input').classList.remove('hidden');
+  if (currentTranscript) {
+    document.getElementById('manual-input').value = currentTranscript;
+  }
+  document.getElementById('manual-input').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── LOAD RECORDS ──
+async function loadRecords() {
+  try {
+    const res = await fetch('/api/nova/records');
+    const result = await res.json();
+
+    const list = document.getElementById('records-list');
+
+    if (result.success && result.records?.length) {
+      list.innerHTML = result.records.slice().reverse().map(r => `
+        <div class="record-item" onclick="viewRecord('${r.id}')">
+          <div class="rec-date">
+            <div class="rec-day">${new Date(r.date).getDate()}</div>
+            <div class="rec-mon">${new Date(r.date).toLocaleString('default', {month:'short'})}</div>
+          </div>
+          <div class="rec-info">
+            <div class="rec-diag">${r.diagnosis || 'Consultation'}</div>
+            <div class="rec-sum">${r.summary || 'Tap to view full note'}</div>
+            ${r.medicines?.length ? `<div class="rec-meds">💊 ${r.medicines.slice(0,3).join(' · ')}${r.medicines.length > 3 ? ' +more' : ''}</div>` : ''}
+          </div>
+          <div class="rec-arrow">›</div>
+        </div>
+      `).join('');
+    } else {
+      list.innerHTML = `
+        <div class="records-empty">
+          <div style="font-size:32px;margin-bottom:8px;">📭</div>
+          <div style="font-size:13px;">No records yet. Generate your first SOAP note above.</div>
+        </div>
+      `;
+    }
+  } catch (e) {
+    console.log('Records load error:', e);
+  }
+}
+
+function viewRecord(id) {
+  showToast('Full record view coming soon.');
+}
+
+function scrollToRecords() {
+  document.getElementById('records-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── UTILS ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+
+</body>
+</html>

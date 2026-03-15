@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <title>ARIA — Medicure</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --bg:#f7f6f2;--bg2:#eeede8;--surface:#fff;--surface2:#f9f9f7;
+      --border:#e4e3dc;--text:#1c1c1a;--text2:#6b6a65;--text3:#a09f9a;
+      --accent:#1a6b4a;--accent2:#228c60;--accent-soft:#e8f5ee;--accent-text:#0d4a31;
+      --blue:#2563eb;--blue-soft:#eff6ff;
+      --amber:#d97706;--amber-soft:#fffbeb;
+      --red:#dc2626;--red-soft:#fef2f2;
+      --shadow:0 1px 3px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.05);
+      --nav-h:62px;--r:16px;--rsm:10px;
+      --t:all .25s cubic-bezier(.4,0,.2,1);
+    }
+    [data-theme="dark"]{
+      --bg:#111110;--bg2:#1a1a18;--surface:#1e1e1c;--surface2:#252523;
+      --border:#2e2e2b;--text:#f0efea;--text2:#9e9d98;--text3:#5a5a56;
+      --accent:#34d882;--accent2:#2bc970;--accent-soft:#0d2e1e;--accent-text:#6effa8;
+      --blue:#60a5fa;--blue-soft:#1e3a5f22;
+      --amber:#fbbf24;--amber-soft:#2d200a22;
+      --red:#f87171;--red-soft:#2d0f0f22;
+      --shadow:0 1px 3px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.2);
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html,body{height:100%;overflow:hidden;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);
+      display:flex;flex-direction:column;transition:background .3s,color .3s;}
+
+    /* ── NAV ── */
+    nav{height:var(--nav-h);min-height:var(--nav-h);background:var(--surface);
+      border-bottom:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 16px;flex-shrink:0;box-shadow:var(--shadow);}
+    .nav-l{display:flex;align-items:center;gap:10px;}
+    .back{width:34px;height:34px;border-radius:9px;background:var(--bg2);
+      border:1px solid var(--border);display:flex;align-items:center;
+      justify-content:center;cursor:pointer;font-size:18px;
+      text-decoration:none;color:var(--text);transition:var(--t);}
+    .back:hover{background:var(--border);}
+    .agent-av{width:40px;height:40px;border-radius:50%;background:var(--accent);
+      display:flex;align-items:center;justify-content:center;
+      font-size:18px;position:relative;flex-shrink:0;}
+    .av-pulse{position:absolute;inset:-3px;border-radius:50%;
+      border:2px solid var(--accent);opacity:.4;
+      animation:avpulse 2s ease infinite;}
+    @keyframes avpulse{0%,100%{transform:scale(1);opacity:.4}50%{transform:scale(1.12);opacity:.1}}
+    .online{position:absolute;bottom:1px;right:1px;width:10px;height:10px;
+      border-radius:50%;background:#22c55e;border:2px solid var(--surface);}
+    .agent-meta{display:flex;flex-direction:column;gap:1px;}
+    .agent-nm{font-family:'Fraunces',serif;font-size:16px;font-weight:500;line-height:1;}
+    .agent-st{font-size:11px;color:var(--accent2);font-weight:600;}
+    [data-theme="dark"] .agent-st{color:var(--accent);}
+    .nav-r{display:flex;align-items:center;gap:6px;}
+    .ico-btn{width:34px;height:34px;border-radius:9px;background:var(--bg2);
+      border:1px solid var(--border);display:flex;align-items:center;
+      justify-content:center;cursor:pointer;font-size:15px;
+      transition:var(--t);position:relative;}
+    .ico-btn:hover{background:var(--border);}
+
+    /* ── URGENCY BANNER ── */
+    .urg-bar{display:none;padding:9px 16px;font-size:12px;font-weight:600;
+      text-align:center;flex-shrink:0;letter-spacing:.1px;}
+    .urg-bar.medium{display:block;background:var(--amber-soft);color:var(--amber);
+      border-bottom:1px solid var(--amber);}
+    .urg-bar.high{display:block;background:#fef2f2;color:var(--red);
+      border-bottom:1px solid var(--red);}
+    .urg-bar.critical{display:block;background:var(--red);color:#fff;
+      animation:cpulse 1.2s ease infinite;}
+    @keyframes cpulse{0%,100%{opacity:1}50%{opacity:.82}}
+
+    /* ── BIAS FLAG ── */
+    .bias-bar{display:none;margin:8px 12px 0;padding:10px 14px;
+      background:var(--amber-soft);border:1px solid var(--amber);
+      border-radius:var(--rsm);font-size:12px;font-weight:500;
+      color:var(--amber);animation:fup .3s ease;align-items:flex-start;gap:8px;
+      flex-shrink:0;}
+    .bias-bar.show{display:flex;}
+    @keyframes fup{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+
+    /* ── PROGRESS BAR ── */
+    .progress-wrap{padding:8px 16px 0;flex-shrink:0;}
+    .progress-label{display:flex;justify-content:space-between;
+      font-size:11px;color:var(--text3);font-weight:500;margin-bottom:5px;}
+    .pbar{height:4px;background:var(--bg2);border-radius:2px;overflow:hidden;}
+    .pfill{height:100%;background:var(--accent);border-radius:2px;
+      transition:width .6s cubic-bezier(.4,0,.2,1);}
+
+    /* ── CHAT ── */
+    .chat{flex:1;overflow-y:auto;padding:14px 12px;
+      display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth;}
+    .chat::-webkit-scrollbar{width:3px;}
+    .chat::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+    /* ── MESSAGES ── */
+    .row{display:flex;gap:8px;animation:msg .3s ease;}
+    .row.user{flex-direction:row-reverse;}
+    @keyframes msg{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .av{width:30px;height:30px;border-radius:50%;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;font-size:13px;}
+    .av.a{background:var(--accent);}
+    .av.u{background:var(--blue-soft);border:1.5px solid var(--blue);
+      font-weight:700;font-size:11px;color:var(--blue);}
+    .bub-wrap{display:flex;flex-direction:column;gap:3px;max-width:78%;}
+    .row.user .bub-wrap{align-items:flex-end;}
+    .bub{padding:11px 15px;font-size:14px;line-height:1.65;position:relative;}
+    .bub.a{background:var(--surface);border:1px solid var(--border);
+      border-radius:16px 16px 16px 4px;color:var(--text);}
+    .bub.u{background:var(--accent);color:#fff;
+      border-radius:16px 16px 4px 16px;}
+    .btime{font-size:10px;color:var(--text3);padding:0 4px;}
+    .row.user .btime{color:rgba(255,255,255,.55);}
+
+    /* ── TYPING ── */
+    .typing-row{display:flex;gap:8px;}
+    .typing-bub{background:var(--surface);border:1px solid var(--border);
+      border-radius:16px 16px 16px 4px;padding:13px 16px;
+      display:flex;align-items:center;gap:5px;}
+    .dot{width:7px;height:7px;border-radius:50%;background:var(--text3);
+      animation:tdot .9s ease infinite;}
+    .dot:nth-child(2){animation-delay:.15s;}
+    .dot:nth-child(3){animation-delay:.3s;}
+    @keyframes tdot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+    /* ── QUICK REPLIES ── */
+    .qr-wrap{display:flex;gap:7px;flex-wrap:wrap;
+      padding:4px 12px 8px;flex-shrink:0;}
+    .qr{padding:7px 14px;background:var(--surface);border:1px solid var(--border);
+      border-radius:20px;font-size:13px;font-weight:500;cursor:pointer;
+      transition:var(--t);color:var(--text2);white-space:nowrap;
+      font-family:'DM Sans',sans-serif;}
+    .qr:hover{border-color:var(--accent2);color:var(--accent-text);background:var(--accent-soft);}
+    [data-theme="dark"] .qr:hover{color:var(--accent);}
+
+    /* ── WELCOME STATE ── */
+    .welcome{display:flex;flex-direction:column;align-items:center;
+      justify-content:center;flex:1;text-align:center;padding:32px 20px;gap:14px;}
+    .w-ico{font-size:52px;animation:wfloat 3s ease infinite;}
+    @keyframes wfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    .w-title{font-family:'Fraunces',serif;font-size:22px;font-weight:500;}
+    .w-sub{font-size:14px;color:var(--text2);max-width:280px;line-height:1.65;}
+    .w-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px;}
+    .wb{padding:11px 20px;border-radius:22px;font-size:13px;font-weight:600;
+      font-family:'DM Sans',sans-serif;cursor:pointer;transition:var(--t);border:none;}
+    .wb-p{background:var(--accent);color:#fff;}
+    .wb-p:hover{background:var(--accent2);transform:translateY(-1px);}
+    .wb-s{background:var(--surface);color:var(--text2);border:1px solid var(--border);}
+    .wb-s:hover{border-color:var(--accent);color:var(--accent-text);}
+    [data-theme="dark"] .wb-s:hover{color:var(--accent);}
+
+    /* ── SUMMARY CARD ── */
+    .sum-card{margin:8px 12px;background:var(--surface);
+      border:1.5px solid var(--accent);border-radius:var(--r);
+      overflow:hidden;animation:fup .4s ease;flex-shrink:0;}
+    .sum-head{background:var(--accent);padding:14px 16px;
+      display:flex;align-items:center;gap:10px;}
+    .sum-head-title{font-family:'Fraunces',serif;font-size:15px;
+      font-weight:500;color:#fff;}
+    .sum-body{padding:14px 16px;}
+    .sum-row{display:flex;gap:8px;margin-bottom:8px;font-size:13px;align-items:flex-start;}
+    .sum-lbl{font-weight:700;color:var(--accent-text);min-width:100px;
+      flex-shrink:0;font-size:12px;text-transform:uppercase;letter-spacing:.3px;}
+    [data-theme="dark"] .sum-lbl{color:var(--accent);}
+    .sum-val{color:var(--text2);line-height:1.5;}
+    .sum-flag{display:inline-flex;align-items:center;gap:4px;
+      background:var(--amber-soft);color:var(--amber);
+      border-radius:20px;padding:2px 10px;font-size:11px;font-weight:700;
+      margin-bottom:6px;}
+    .sum-btns{display:flex;gap:8px;padding:0 16px 16px;flex-wrap:wrap;}
+    .sbtn{padding:10px 20px;border-radius:9px;font-size:13px;font-weight:600;
+      font-family:'DM Sans',sans-serif;cursor:pointer;transition:var(--t);border:none;}
+    .sb-p{background:var(--accent);color:#fff;}
+    .sb-p:hover{background:var(--accent2);transform:translateY(-1px);}
+    .sb-s{background:var(--surface);color:var(--text2);border:1px solid var(--border);}
+    .sb-s:hover{border-color:var(--accent);}
+
+    /* ── INPUT BAR ── */
+    .input-bar{background:var(--surface);border-top:1px solid var(--border);
+      padding:10px 12px 12px;flex-shrink:0;}
+    .input-row{display:flex;gap:8px;align-items:flex-end;}
+    .ibox{flex:1;position:relative;}
+    textarea{width:100%;padding:11px 44px 11px 14px;
+      background:var(--bg);border:1.5px solid var(--border);
+      border-radius:22px;font-family:'DM Sans',sans-serif;
+      font-size:14px;color:var(--text);outline:none;
+      resize:none;max-height:100px;min-height:44px;
+      transition:var(--t);line-height:1.5;display:block;}
+    textarea::placeholder{color:var(--text3);}
+    textarea:focus{border-color:var(--accent2);background:var(--surface);
+      box-shadow:0 0 0 3px var(--accent-soft);}
+    [data-theme="dark"] textarea:focus{box-shadow:0 0 0 3px rgba(52,216,130,.1);}
+    .mic-btn{position:absolute;right:10px;bottom:9px;
+      background:none;border:none;cursor:pointer;
+      font-size:19px;color:var(--text3);transition:var(--t);}
+    .mic-btn:hover{color:var(--accent2);}
+    .mic-btn.rec{color:var(--red);animation:cpulse 1s ease infinite;}
+    .send-btn{width:44px;height:44px;border-radius:50%;
+      background:var(--accent);border:none;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;
+      font-size:17px;transition:var(--t);flex-shrink:0;color:#fff;}
+    .send-btn:hover{background:var(--accent2);transform:scale(1.06);}
+    .send-btn:disabled{opacity:.45;cursor:not-allowed;transform:none;}
+    .input-hint{font-size:11px;color:var(--text3);text-align:center;
+      margin-top:7px;line-height:1.4;}
+
+    /* ── VOICE OVERLAY ── */
+    .voice-overlay{display:none;position:fixed;inset:0;z-index:200;
+      background:rgba(0,0,0,.7);align-items:center;justify-content:center;
+      flex-direction:column;gap:20px;backdrop-filter:blur(4px);}
+    .voice-overlay.show{display:flex;}
+    .voice-ring{width:80px;height:80px;border-radius:50%;background:var(--red);
+      display:flex;align-items:center;justify-content:center;font-size:32px;
+      animation:vring 1s ease infinite;}
+    @keyframes vring{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.4)}70%{box-shadow:0 0 0 20px rgba(220,38,38,0)}}
+    .voice-txt{color:#fff;font-size:16px;font-weight:600;font-family:'DM Sans',sans-serif;}
+    .voice-sub{color:rgba(255,255,255,.6);font-size:13px;}
+    .voice-stop{padding:10px 24px;background:#fff;color:var(--red);
+      border:none;border-radius:22px;font-size:14px;font-weight:700;
+      font-family:'DM Sans',sans-serif;cursor:pointer;margin-top:8px;}
+
+    /* ── NOTIFICATION TOAST ── */
+    .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);
+      background:var(--text);color:var(--bg);padding:10px 20px;
+      border-radius:22px;font-size:13px;font-weight:500;
+      opacity:0;transition:opacity .3s;pointer-events:none;z-index:300;
+      white-space:nowrap;}
+    .toast.show{opacity:1;}
+
+    .hidden{display:none!important;}
+
+    @media(max-width:480px){
+      .bub-wrap{max-width:85%;}
+      .w-title{font-size:19px;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-l">
+    <a href="/dashboard" class="back">←</a>
+    <div class="agent-av">
+      🤖
+      <div class="av-pulse"></div>
+      <div class="online"></div>
+    </div>
+    <div class="agent-meta">
+      <div class="agent-nm">ARIA</div>
+      <div class="agent-st" id="st">Online · Ready to help</div>
+    </div>
+  </div>
+  <div class="nav-r">
+    <div class="ico-btn" onclick="toggleTheme()" title="Theme">
+      <span id="ti">🌙</span>
+    </div>
+    <div class="ico-btn" onclick="showInfo()" title="About ARIA">ℹ️</div>
+    <div class="ico-btn" onclick="clearChat()" title="New chat">🗑️</div>
+  </div>
+</nav>
+
+<!-- URGENCY BANNER -->
+<div class="urg-bar" id="urg"></div>
+
+<!-- BIAS FLAG -->
+<div class="bias-bar" id="bias">
+  <span style="font-size:16px;flex-shrink:0;">⚠️</span>
+  <span id="bias-txt"></span>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-wrap" id="prog-wrap" style="display:none;">
+  <div class="progress-label">
+    <span>Intake Progress</span>
+    <span id="prog-pct">0%</span>
+  </div>
+  <div class="pbar"><div class="pfill" id="pfill" style="width:0%"></div></div>
+</div>
+
+<!-- CHAT AREA -->
+<div class="chat" id="chat">
+  <!-- WELCOME STATE -->
+  <div class="welcome" id="welcome">
+    <div class="w-ico">🤖</div>
+    <div class="w-title">Namaste! Main ARIA hoon</div>
+    <div class="w-sub">Aapki sehat ki parwah karta/karti hoon. Apni problem batayein — Hindi ya English mein, jo aasaan lage.</div>
+    <div class="w-btns">
+      <button class="wb wb-p" onclick="startMsg('Mujhe doctor se milna hai, kuch problem ho rahi hai')">🇮🇳 Hindi mein baat karein</button>
+      <button class="wb wb-s" onclick="startMsg('I need medical help')">🇬🇧 Talk in English</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUICK REPLIES -->
+<div class="qr-wrap hidden" id="qr-wrap"></div>
+
+<!-- SUMMARY CARD (shown when ready) -->
+<div class="sum-card hidden" id="sum-card">
+  <div class="sum-head">
+    <span style="font-size:20px;">📋</span>
+    <div class="sum-head-title">Patient Intake Summary Ready</div>
+  </div>
+  <div class="sum-body" id="sum-body"></div>
+  <div class="sum-btns">
+    <button class="sbtn sb-p" onclick="sendToDara()">Send to DARA — Doctor View →</button>
+    <button class="sbtn sb-s" onclick="continueChat()">Continue Chat</button>
+  </div>
+</div>
+
+<!-- INPUT BAR -->
+<div class="input-bar">
+  <div class="input-row">
+    <div class="ibox">
+      <textarea
+        id="inp"
+        placeholder="Apni problem yahan likhein... / Type your symptoms here..."
+        rows="1"
+        onkeydown="onKey(event)"
+        oninput="resize(this)"
+      ></textarea>
+      <button class="mic-btn" id="mic" onclick="toggleVoice()" title="Voice input">🎤</button>
+    </div>
+    <button class="send-btn" id="sendbtn" onclick="send()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"/>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+      </svg>
+    </button>
+  </div>
+  <div class="input-hint">ARIA sirf information collect karta hai — diagnosis aur treatment doctor decide karte hain</div>
+</div>
+
+<!-- VOICE OVERLAY -->
+<div class="voice-overlay" id="voverlay">
+  <div class="voice-ring">🎤</div>
+  <div class="voice-txt">Sun raha/rahi hoon... / Listening...</div>
+  <div class="voice-sub">Hindi aur English dono mein bol sakte hain</div>
+  <button class="voice-stop" onclick="stopVoice()">Stop Recording</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──
+let history = [];
+let busy = false;
+let recog = null;
+let isRec = false;
+let progress = 0;
+let summaryData = null;
+
+const STAGES = {
+  greeting: 10, symptoms: 30, details: 50,
+  history: 70, confirm: 90, complete: 100
+};
+
+// ── INIT ──
+document.getElementById('inp').focus();
+
+// ── THEME ──
+function toggleTheme() {
+  const d = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', d ? 'light' : 'dark');
+  document.getElementById('ti').textContent = d ? '🌙' : '☀️';
+}
+
+// ── START CHAT ──
+function startMsg(txt) {
+  document.getElementById('welcome').remove();
+  document.getElementById('prog-wrap').style.display = 'block';
+  send(txt);
+}
+
+// ── SEND MESSAGE ──
+async function send(forceTxt) {
+  const inp = document.getElementById('inp');
+  const txt = forceTxt || inp.value.trim();
+  if (!txt || busy) return;
+
+  // Hide welcome
+  const w = document.getElementById('welcome');
+  if (w) w.remove();
+  document.getElementById('prog-wrap').style.display = 'block';
+
+  // Clear input
+  if (!forceTxt) { inp.value = ''; inp.style.height = 'auto'; }
+
+  // Hide quick replies and summary
+  document.getElementById('qr-wrap').classList.add('hidden');
+
+  // Add user bubble
+  addBubble('user', txt);
+
+  // Show typing
+  showTyping();
+  busy = true;
+  document.getElementById('sendbtn').disabled = true;
+  document.getElementById('st').textContent = 'Typing...';
+
+  try {
+    const res = await fetch('/api/aria', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: txt, history })
+    });
+
+    const result = await res.json();
+    hideTyping();
+    busy = false;
+    document.getElementById('sendbtn').disabled = false;
+    document.getElementById('st').textContent = 'Online · Ready to help';
+
+    if (result.success) {
+      const d = result.data;
+      history = result.history;
+
+      // ARIA message
+      addBubble('aria', d.message);
+
+      // Urgency
+      setUrgency(d.urgency, d.message);
+
+      // Bias flag
+      if (d.bias_flag) showBias(d.bias_flag);
+
+      // Progress
+      if (d.conversation_stage) setProgress(d.conversation_stage);
+
+      // Quick replies
+      if (d.quick_replies?.length) showQR(d.quick_replies);
+
+      // Summary ready
+      if (d.ready_for_summary) {
+        setTimeout(fetchSummary, 600);
+      }
+
+    } else {
+      addBubble('aria', '⚠️ ' + (result.error || 'Kuch problem aayi. Please try again.'));
+    }
+
+  } catch (err) {
+    hideTyping();
+    busy = false;
+    document.getElementById('sendbtn').disabled = false;
+    document.getElementById('st').textContent = 'Online · Ready to help';
+    addBubble('aria', 'Connection problem hai. Please try again. / Connection issue, please retry.');
+  }
+}
+
+// ── BUBBLES ──
+function addBubble(role, text) {
+  const chat = document.getElementById('chat');
+  const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const isAria = role === 'aria';
+
+  const row = document.createElement('div');
+  row.className = `row ${role}`;
+
+  const avHtml = isAria
+    ? '<div class="av a">🤖</div>'
+    : `<div class="av u">${getUserInitial()}</div>`;
+
+  row.innerHTML = `
+    ${avHtml}
+    <div class="bub-wrap">
+      <div class="bub ${isAria ? 'a' : 'u'}">${formatText(text)}</div>
+      <span class="btime">${time}</span>
+    </div>
+  `;
+
+  chat.appendChild(row);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function formatText(t) {
+  return t
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/\n/g, '<br/>');
+}
+
+function getUserInitial() {
+  return (localStorage.getItem('userName') || 'P').charAt(0).toUpperCase();
+}
+
+// ── TYPING ──
+function showTyping() {
+  const chat = document.getElementById('chat');
+  const div = document.createElement('div');
+  div.id = 'typing';
+  div.className = 'typing-row';
+  div.innerHTML = `
+    <div class="av a">🤖</div>
+    <div class="typing-bub">
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+  `;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function hideTyping() {
+  document.getElementById('typing')?.remove();
+}
+
+// ── URGENCY ──
+function setUrgency(level, msg) {
+  const bar = document.getElementById('urg');
+  const msgs = {
+    medium: '⚠️ Moderate symptoms — Please see a doctor today / Aaj doctor ko zaroor dikhayein',
+    high: '🚨 Serious symptoms — Immediately see a doctor / Turant doctor ke paas jayein',
+    critical: '🆘 EMERGENCY — Call 108 immediately / Abhi 108 pe call karein!'
+  };
+  bar.className = 'urg-bar';
+  if (level !== 'normal' && msgs[level]) {
+    bar.className = `urg-bar ${level}`;
+    bar.textContent = msgs[level];
+  }
+}
+
+// ── BIAS ──
+function showBias(text) {
+  document.getElementById('bias-txt').textContent = text;
+  document.getElementById('bias').classList.add('show');
+}
+
+// ── PROGRESS ──
+function setProgress(stage) {
+  const pct = STAGES[stage] || progress;
+  progress = pct;
+  document.getElementById('pfill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = pct + '%';
+}
+
+// ── QUICK REPLIES ──
+function showQR(replies) {
+  const wrap = document.getElementById('qr-wrap');
+  wrap.innerHTML = '';
+  replies.forEach(r => {
+    const btn = document.createElement('button');
+    btn.className = 'qr';
+    btn.textContent = r;
+    btn.onclick = () => send(r);
+    wrap.appendChild(btn);
+  });
+  wrap.classList.remove('hidden');
+}
+
+// ── FETCH SUMMARY ──
+async function fetchSummary() {
+  document.getElementById('st').textContent = 'Generating summary...';
+  try {
+    const res = await fetch('/api/aria/summary', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ history })
+    });
+    const result = await res.json();
+    document.getElementById('st').textContent = 'Online · Ready to help';
+
+    if (result.success) {
+      summaryData = result.summary;
+      showSummaryCard(result.summary);
+    }
+  } catch (e) {
+    document.getElementById('st').textContent = 'Online · Ready to help';
+    showToast('Summary generate nahi ho payi. Please try again.');
+  }
+}
+
+function showSummaryCard(s) {
+  const body = document.getElementById('sum-body');
+
+  // Build bias flags html
+  let biasHtml = '';
+  if (s.bias_flags?.length) {
+    biasHtml = s.bias_flags.map(f =>
+      `<div class="sum-flag">⚠️ ${f}</div>`
+    ).join('');
+  }
+
+  // Build symptoms html
+  const sympHtml = (s.symptoms || []).map(sym =>
+    `${sym.symptom} (${sym.duration || ''}, ${sym.severity || ''})`
+  ).join(', ') || (s.chief_complaint || '—');
+
+  body.innerHTML = `
+    ${biasHtml}
+    <div class="sum-row">
+      <span class="sum-lbl">Chief Complaint</span>
+      <span class="sum-val">${s.chief_complaint || '—'}</span>
+    </div>
+    <div class="sum-row">
+      <span class="sum-lbl">Symptoms</span>
+      <span class="sum-val">${sympHtml}</span>
+    </div>
+    <div class="sum-row">
+      <span class="sum-lbl">History</span>
+      <span class="sum-val">${(s.medical_history || []).join(', ') || 'None mentioned'}</span>
+    </div>
+    <div class="sum-row">
+      <span class="sum-lbl">Medicines</span>
+      <span class="sum-val">${(s.current_medicines || []).join(', ') || 'None'}</span>
+    </div>
+    <div class="sum-row">
+      <span class="sum-lbl">Urgency</span>
+      <span class="sum-val" style="font-weight:700;color:var(--accent2);">${(s.urgency_level || 'normal').toUpperCase()}</span>
+    </div>
+    <div class="sum-row">
+      <span class="sum-lbl">Doctor Note</span>
+      <span class="sum-val">${s.doctor_notes || '—'}</span>
+    </div>
+    <div class="sum-row">
+      <span class="sum-lbl">For Patient</span>
+      <span class="sum-val" style="color:var(--accent-text);">${s.summary_for_patient || '—'}</span>
+    </div>
+  `;
+
+  document.getElementById('sum-card').classList.remove('hidden');
+  document.getElementById('chat').scrollTop = document.getElementById('chat').scrollHeight;
+
+  // Show completion message
+  addBubble('aria', s.summary_for_patient || 'Aapki information collect ho gayi hai. Ab main isko doctor ke paas bhej raha/rahi hoon. ✅');
+}
+
+// ── SEND TO DARA ──
+function sendToDara() {
+  if (summaryData) {
+    localStorage.setItem('patient_summary', JSON.stringify(summaryData));
+    showToast('Report DARA ko bhej di gayi! Redirect ho raha hai...');
+    setTimeout(() => window.location.href = '/dara', 1200);
+  } else {
+    window.location.href = '/dara';
+  }
+}
+
+function continueChat() {
+  document.getElementById('sum-card').classList.add('hidden');
+  document.getElementById('inp').focus();
+}
+
+// ── VOICE INPUT ──
+function toggleVoice() {
+  if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+    showToast('Voice input is not supported in this browser. Please use Chrome.');
+    return;
+  }
+  if (isRec) { stopVoice(); return; }
+  startVoice();
+}
+
+function startVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recog = new SR();
+  recog.continuous = false;
+  recog.interimResults = true;
+  recog.lang = 'hi-IN';
+  recog.maxAlternatives = 1;
+
+  recog.onstart = () => {
+    isRec = true;
+    document.getElementById('mic').classList.add('rec');
+    document.getElementById('voverlay').classList.add('show');
+    document.getElementById('st').textContent = '🎤 Listening...';
+  };
+
+  recog.onresult = (e) => {
+    const t = Array.from(e.results).map(r => r[0].transcript).join('');
+    document.getElementById('inp').value = t;
+    resize(document.getElementById('inp'));
+  };
+
+  recog.onerror = (e) => {
+    stopVoice();
+    if (e.error !== 'aborted') showToast('Voice recognition error: ' + e.error);
+  };
+
+  recog.onend = () => {
+    stopVoice();
+    // Auto send if text captured
+    const val = document.getElementById('inp').value.trim();
+    if (val) setTimeout(() => send(), 300);
+  };
+
+  recog.start();
+}
+
+function stopVoice() {
+  isRec = false;
+  recog?.stop();
+  document.getElementById('mic').classList.remove('rec');
+  document.getElementById('voverlay').classList.remove('show');
+  document.getElementById('st').textContent = 'Online · Ready to help';
+}
+
+// ── UTILS ──
+function onKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+}
+
+function resize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+function clearChat() {
+  if (history.length && !confirm('Nayi conversation shuru karein? / Start new conversation?')) return;
+  history = [];
+  summaryData = null;
+  progress = 0;
+  document.getElementById('chat').innerHTML = `
+    <div class="welcome" id="welcome">
+      <div class="w-ico">🤖</div>
+      <div class="w-title">Namaste! Main ARIA hoon</div>
+      <div class="w-sub">Aapki sehat ki parwah karta/karti hoon. Apni problem batayein — Hindi ya English mein, jo aasaan lage.</div>
+      <div class="w-btns">
+        <button class="wb wb-p" onclick="startMsg('Mujhe doctor se milna hai, kuch problem ho rahi hai')">🇮🇳 Hindi mein baat karein</button>
+        <button class="wb wb-s" onclick="startMsg('I need medical help')">🇬🇧 Talk in English</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('urg').className = 'urg-bar';
+  document.getElementById('bias').classList.remove('show');
+  document.getElementById('qr-wrap').classList.add('hidden');
+  document.getElementById('sum-card').classList.add('hidden');
+  document.getElementById('prog-wrap').style.display = 'none';
+  document.getElementById('pfill').style.width = '0%';
+  document.getElementById('prog-pct').textContent = '0%';
+}
+
+function showInfo() {
+  showToast('ARIA: AI Intake Agent — Collects symptoms, sends to doctor. Not a diagnostic tool.');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+
+</body>
+</html>

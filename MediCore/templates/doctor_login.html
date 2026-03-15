@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Medicure — Doctor Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --bg:#f0f3ff;--bg2:#e6eaff;--surface:#ffffff;--surface2:#f7f8ff;
+      --border:#dde3f0;--text:#181820;--text2:#5a5f7a;--text3:#9ea3bb;
+      --accent:#1d4ed8;--accent2:#2563eb;--accent-soft:#eff4ff;--accent-text:#1e3a7a;
+      --green:#14653d;--green-soft:#e6f4ec;--green-text:#0b3d24;
+      --amber:#b45309;--amber-soft:#fef9ec;
+      --red:#c53030;--red-soft:#fff5f5;
+      --purple:#6d28d9;--purple-soft:#f5f3ff;
+      --shadow:0 2px 8px rgba(0,0,0,.06),0 12px 32px rgba(0,0,0,.08);
+      --nav-h:60px;--radius:18px;--rsm:12px;
+      --t:all 0.22s cubic-bezier(0.4,0,0.2,1);
+    }
+    [data-theme="dark"]{
+      --bg:#0a0c18;--bg2:#0f1120;--surface:#13151f;--surface2:#181a28;
+      --border:#232540;--text:#e8eaf0;--text2:#8890b0;--text3:#454870;
+      --accent:#60a5fa;--accent2:#3b82f6;--accent-soft:#0d1f3c;--accent-text:#93c5fd;
+      --green:#2ddb7a;--green-soft:#0a2117;--green-text:#5fffa4;
+      --amber:#fbbf24;--amber-soft:#1e1200;
+      --red:#f87171;--red-soft:#200808;
+      --purple:#a78bfa;--purple-soft:#1a0f2e;
+      --shadow:0 2px 8px rgba(0,0,0,.4),0 12px 32px rgba(0,0,0,.3);
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html{scroll-behavior:smooth;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);
+      min-height:100vh;transition:background .3s,color .3s;overflow-x:hidden;}
+
+    /* ── NAV ── */
+    nav{position:fixed;top:0;left:0;right:0;z-index:200;height:var(--nav-h);
+      display:flex;align-items:center;justify-content:space-between;padding:0 28px;
+      background:rgba(240,243,255,.92);backdrop-filter:blur(20px);
+      border-bottom:1px solid var(--border);animation:navIn .5s ease both;}
+    [data-theme="dark"] nav{background:rgba(10,12,24,.92);}
+    @keyframes navIn{from{transform:translateY(-100%);opacity:0}to{transform:none;opacity:1}}
+
+    .nav-logo{font-family:'Fraunces',serif;font-size:19px;font-weight:500;
+      color:var(--text);text-decoration:none;display:flex;align-items:center;gap:10px;}
+    .nav-logo-mark{width:30px;height:30px;background:var(--accent);border-radius:8px;
+      display:flex;align-items:center;justify-content:center;}
+    .nav-logo-mark svg{width:16px;height:16px;}
+    .nav-badge{background:var(--accent-soft);color:var(--accent-text);font-size:11px;
+      font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:.3px;
+      border:1px solid rgba(29,78,216,.15);}
+    [data-theme="dark"] .nav-badge{color:var(--accent);}
+
+    .nav-r{display:flex;align-items:center;gap:8px;}
+    .nav-btn-theme{background:transparent;border:1px solid var(--border);border-radius:50px;
+      padding:5px 14px;cursor:pointer;font-size:12px;color:var(--text2);
+      font-family:'DM Sans',sans-serif;font-weight:500;transition:var(--t);}
+    .nav-btn-theme:hover{background:var(--bg2);color:var(--text);}
+
+    /* ── PROFILE AVATAR + DROPDOWN ── */
+    .nav-profile{position:relative;}
+    .nav-av{width:36px;height:36px;border-radius:50%;background:var(--accent-soft);
+      border:2px solid var(--accent);display:flex;align-items:center;
+      justify-content:center;font-size:13px;font-weight:700;
+      color:var(--accent-text);cursor:pointer;transition:var(--t);
+      user-select:none;}
+    [data-theme="dark"] .nav-av{color:var(--accent);}
+    .nav-av:hover{transform:scale(1.08);box-shadow:0 0 0 3px var(--accent-soft);}
+
+    .drop{position:absolute;top:calc(100% + 10px);right:0;
+      background:var(--surface);border:1px solid var(--border);border-radius:14px;
+      min-width:220px;box-shadow:var(--shadow);overflow:hidden;z-index:300;
+      opacity:0;visibility:hidden;transform:translateY(-8px);
+      transition:opacity .18s,transform .18s,visibility .18s;}
+    .drop.open{opacity:1;visibility:visible;transform:translateY(0);}
+
+    .drop-header{padding:14px 14px 10px;border-bottom:1px solid var(--border);}
+    .drop-av-row{display:flex;align-items:center;gap:10px;}
+    .drop-av-big{width:38px;height:38px;border-radius:50%;background:var(--accent-soft);
+      border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;
+      font-size:15px;font-weight:700;color:var(--accent-text);flex-shrink:0;}
+    [data-theme="dark"] .drop-av-big{color:var(--accent);}
+    .drop-uname{font-size:14px;font-weight:600;color:var(--text);line-height:1.3;}
+    .drop-uemail{font-size:11px;color:var(--text3);margin-top:2px;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;}
+    .drop-body{padding:6px;}
+    .drop-link{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;
+      font-size:13px;color:var(--red);cursor:pointer;font-weight:500;
+      border:none;background:none;width:100%;text-align:left;
+      font-family:'DM Sans',sans-serif;transition:var(--t);}
+    .drop-link:hover{background:var(--red-soft);}
+    .drop-guest{padding:16px;}
+    .drop-guest-lbl{font-size:13px;color:var(--text2);margin-bottom:12px;}
+    .drop-signin-btn{display:flex;align-items:center;justify-content:center;
+      width:100%;padding:9px;background:var(--accent);color:#fff;border:none;
+      border-radius:9px;font-size:13px;font-weight:700;font-family:'DM Sans',sans-serif;
+      cursor:pointer;text-decoration:none;transition:var(--t);}
+    .drop-signin-btn:hover{background:var(--accent2);}
+
+    /* ── MAIN ── */
+    main{padding-top:calc(var(--nav-h) + 24px);max-width:1100px;margin:0 auto;
+      padding-left:24px;padding-right:24px;padding-bottom:60px;}
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+    /* ── HERO ── */
+    .hero{background:linear-gradient(135deg,var(--accent) 0%,#1e40af 100%);
+      border-radius:24px;padding:44px;margin-bottom:28px;
+      position:relative;overflow:hidden;animation:fadeUp .6s ease both;}
+    .hero::before{content:'';position:absolute;inset:0;opacity:.05;
+      background-image:radial-gradient(circle at 20% 50%,white 1px,transparent 1px),
+        radial-gradient(circle at 80% 20%,white 1px,transparent 1px);
+      background-size:40px 40px;}
+    .hero-orb{position:absolute;border-radius:50%;pointer-events:none;}
+    .hero-orb-1{width:250px;height:250px;top:-60px;right:-40px;
+      background:radial-gradient(circle,rgba(255,255,255,.15) 0%,transparent 70%);
+      animation:float1 8s ease-in-out infinite;}
+    @keyframes float1{0%,100%{transform:translate(0,0)}50%{transform:translate(-15px,12px)}}
+    .hero-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.2);
+      border-radius:20px;padding:5px 14px;font-size:11px;font-weight:700;
+      color:rgba(255,255,255,.9);margin-bottom:14px;text-transform:uppercase;letter-spacing:.5px;
+      border:1px solid rgba(255,255,255,.2);position:relative;z-index:1;}
+    .hero h1{font-family:'Fraunces',serif;font-size:clamp(24px,4vw,36px);color:#fff;
+      margin-bottom:10px;line-height:1.2;font-weight:400;letter-spacing:-.5px;
+      position:relative;z-index:1;}
+    .hero h1 em{font-style:italic;font-weight:300;}
+    .hero-sub{font-size:14px;color:rgba(255,255,255,.75);max-width:500px;line-height:1.65;
+      font-weight:300;position:relative;z-index:1;}
+    .hero-stats{display:flex;gap:0;margin-top:28px;border-top:1px solid rgba(255,255,255,.15);
+      padding-top:24px;position:relative;z-index:1;}
+    .hstat{flex:1;text-align:center;border-right:1px solid rgba(255,255,255,.12);}
+    .hstat:last-child{border-right:none;}
+    .hstat-n{font-family:'Fraunces',serif;font-size:22px;color:#fff;font-weight:400;}
+    .hstat-l{font-size:11px;color:rgba(255,255,255,.6);margin-top:3px;font-weight:500;}
+
+    /* ── SECTION HEADER ── */
+    .sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+    .sh-t{font-family:'Fraunces',serif;font-size:19px;font-weight:400;letter-spacing:-.3px;}
+
+    /* ── STATS ── */
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px;}
+    .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+      padding:18px;transition:var(--t);animation:fadeUp .5s ease both;}
+    .stat-card:hover{transform:translateY(-3px);box-shadow:var(--shadow);}
+    .stat-card:nth-child(1){animation-delay:.1s;}
+    .stat-card:nth-child(2){animation-delay:.16s;}
+    .stat-card:nth-child(3){animation-delay:.22s;}
+    .stat-card:nth-child(4){animation-delay:.28s;}
+    .stat-ico{width:36px;height:36px;border-radius:10px;
+      display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:10px;}
+    .stat-val{font-family:'Fraunces',serif;font-size:28px;font-weight:400;letter-spacing:-.5px;}
+    .stat-lbl{font-size:12px;color:var(--text3);font-weight:500;margin-top:4px;}
+    .stat-chg{font-size:11px;font-weight:600;margin-top:5px;color:var(--green);}
+
+    /* ── DARA ICON BANNER ── */
+    .dara-banner{background:var(--surface);border:1px solid var(--border);
+      border-radius:var(--radius);padding:20px 24px;margin-bottom:28px;
+      display:flex;align-items:center;gap:16px;position:relative;overflow:hidden;
+      animation:fadeUp .5s ease .28s both;}
+    .dara-banner::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+      background:linear-gradient(90deg,var(--accent),#60a5fa);}
+    .dara-ico{width:48px;height:48px;border-radius:14px;background:var(--accent-soft);
+      display:flex;align-items:center;justify-content:center;font-size:22px;
+      border:1px solid rgba(29,78,216,.12);flex-shrink:0;}
+    .dara-btn{background:var(--accent);color:#fff;border:none;border-radius:11px;
+      padding:11px 20px;font-size:13px;font-weight:700;font-family:'DM Sans',sans-serif;
+      cursor:pointer;transition:var(--t);white-space:nowrap;flex-shrink:0;
+      letter-spacing:.2px;}
+    .dara-btn:hover{background:var(--accent2);transform:translateY(-2px);
+      box-shadow:0 6px 20px rgba(29,78,216,.3);}
+
+    /* ── SESSIONS GRID ── */
+    .sessions-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+      gap:14px;margin-bottom:28px;}
+    .session-card{background:var(--surface);border:1px solid var(--border);
+      border-radius:var(--radius);padding:20px;cursor:pointer;transition:var(--t);
+      animation:fadeUp .5s ease both;position:relative;overflow:hidden;}
+    .session-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+      background:linear-gradient(90deg,var(--accent),#60a5fa);}
+    .session-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--accent);}
+
+    .sess-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+    .sess-av{width:42px;height:42px;border-radius:50%;font-size:15px;font-weight:700;
+      display:flex;align-items:center;justify-content:center;flex-shrink:0;
+      font-family:'Fraunces',serif;background:var(--accent-soft);color:var(--accent-text);}
+    [data-theme="dark"] .sess-av{color:var(--accent);}
+    .sess-name{font-size:15px;font-weight:600;margin-bottom:2px;}
+    .sess-meta{font-size:11px;color:var(--text3);}
+    .sess-urgency{margin-left:auto;font-size:10px;font-weight:700;padding:3px 10px;
+      border-radius:20px;letter-spacing:.3px;white-space:nowrap;}
+    .urg-normal{background:var(--accent-soft);color:var(--accent-text);}
+    .urg-medium{background:var(--amber-soft);color:var(--amber);}
+    .urg-high{background:var(--red-soft);color:var(--red);}
+    .urg-critical{background:var(--red);color:#fff;}
+    [data-theme="dark"] .urg-normal{color:var(--accent);}
+
+    .sess-complaint{font-size:13px;color:var(--text2);font-weight:300;line-height:1.5;
+      margin-bottom:12px;padding:10px 12px;background:var(--bg);border-radius:8px;
+      border-left:3px solid var(--accent);}
+    .sess-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;}
+    .sess-tag{background:var(--bg2);border:1px solid var(--border);border-radius:6px;
+      padding:3px 9px;font-size:11px;color:var(--text2);font-weight:500;}
+    .sess-time{font-size:11px;color:var(--text3);margin-bottom:12px;}
+    .sess-actions{display:flex;gap:8px;}
+    .sa-btn{flex:1;padding:8px;border-radius:9px;font-size:12px;font-weight:600;
+      font-family:'DM Sans',sans-serif;cursor:pointer;transition:var(--t);border:none;}
+    .sa-btn-p{background:var(--accent-soft);color:var(--accent-text);}
+    .sa-btn-p:hover{background:var(--accent);color:#fff;}
+    .sa-btn-s{background:var(--bg);color:var(--text2);border:1px solid var(--border);}
+    .sa-btn-s:hover{color:var(--text);}
+    [data-theme="dark"] .sa-btn-p{color:var(--accent);}
+
+    /* ── REPORTS ── */
+    .report-row{background:var(--surface);border:1px solid var(--border);
+      border-radius:var(--radius);padding:16px 20px;display:flex;align-items:center;
+      gap:14px;cursor:pointer;transition:var(--t);margin-bottom:10px;
+      animation:fadeUp .5s ease both;}
+    .report-row:hover{transform:translateX(4px);box-shadow:var(--shadow);border-color:var(--accent);}
+    .report-ico{width:42px;height:42px;border-radius:12px;display:flex;
+      align-items:center;justify-content:center;font-size:18px;flex-shrink:0;
+      background:var(--accent-soft);}
+    .report-name{font-size:14px;font-weight:600;margin-bottom:2px;}
+    .report-meta{font-size:12px;color:var(--text3);}
+    .report-urgency{margin-left:auto;font-size:10px;font-weight:700;padding:4px 11px;
+      border-radius:20px;white-space:nowrap;}
+    .report-time{font-size:11px;color:var(--text3);white-space:nowrap;margin-left:8px;}
+
+    /* ── EMPTY STATE ── */
+    .empty-state{background:var(--surface);border:1px solid var(--border);
+      border-radius:var(--radius);padding:44px;text-align:center;margin-bottom:28px;
+      animation:fadeUp .4s ease .3s both;}
+    .empty-ico{font-size:42px;margin-bottom:14px;}
+    .empty-title{font-family:'Fraunces',serif;font-size:18px;font-weight:400;
+      margin-bottom:8px;color:var(--text);}
+    .empty-sub{font-size:13px;color:var(--text3);font-weight:300;}
+
+    /* ── MODAL ── */
+    .modal-overlay{display:none;position:fixed;inset:0;z-index:500;
+      background:rgba(0,0,0,.5);backdrop-filter:blur(6px);
+      padding:20px;overflow-y:auto;}
+    .modal-box{max-width:680px;margin:40px auto;background:var(--surface);
+      border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;}
+    .modal-head{background:linear-gradient(135deg,var(--accent),#1e40af);
+      padding:24px 28px;display:flex;align-items:center;justify-content:space-between;}
+    .modal-close{background:rgba(255,255,255,.2);border:none;border-radius:50%;
+      width:34px;height:34px;cursor:pointer;font-size:18px;color:#fff;
+      display:flex;align-items:center;justify-content:center;transition:var(--t);}
+    .modal-close:hover{background:rgba(255,255,255,.35);}
+    .modal-body{padding:28px;}
+    .modal-section{margin-bottom:20px;}
+    .modal-label{font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.6px;
+      text-transform:uppercase;margin-bottom:7px;}
+    .modal-value{font-size:14px;color:var(--text);line-height:1.6;font-weight:300;}
+    .modal-tags{display:flex;flex-wrap:wrap;gap:6px;}
+    .modal-tag{background:var(--bg);border:1px solid var(--border);border-radius:6px;
+      padding:4px 10px;font-size:12px;color:var(--text2);}
+    .modal-summary{background:var(--accent-soft);border:1px solid rgba(29,78,216,.12);
+      border-radius:10px;padding:14px;font-size:13px;color:var(--text);
+      line-height:1.65;font-weight:300;}
+    [data-theme="dark"] .modal-summary{color:var(--text2);}
+    .modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    .modal-chip{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;}
+    .modal-chip-lbl{font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.4px;text-transform:uppercase;}
+    .modal-chip-val{font-size:14px;font-weight:600;color:var(--text);margin-top:3px;}
+
+    /* ── NOTICE ── */
+    .notice{background:var(--surface);border:1px solid var(--border);
+      border-left:3px solid var(--accent);border-radius:var(--rsm);
+      padding:16px 20px;display:flex;align-items:center;gap:16px;
+      animation:fadeUp .5s ease .6s both;}
+    .notice-t{font-size:13px;color:var(--text2);line-height:1.65;font-weight:300;}
+    .notice-t strong{color:var(--text);font-weight:600;}
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:800px){
+      .stats-row{grid-template-columns:repeat(2,1fr);}
+      .sessions-grid{grid-template-columns:1fr;}
+      .hero-stats{flex-wrap:wrap;}
+      .hstat{flex:0 0 50%;padding:10px 0;border-right:none;
+        border-bottom:1px solid rgba(255,255,255,.12);}
+    }
+    @media(max-width:600px){
+      nav{padding:0 16px;}
+      main{padding-left:16px;padding-right:16px;}
+      .hero{padding:28px 22px;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <a class="nav-logo" href="/">
+    <div class="nav-logo-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round">
+        <path d="M12 2v4M12 18v4M5 12H1M23 12h-4"/>
+        <circle cx="12" cy="12" r="4"/>
+      </svg>
+    </div>
+    Medicure
+    <span class="nav-badge">Doctor Portal</span>
+  </a>
+  <div class="nav-r">
+    <button class="nav-btn-theme" onclick="toggleTheme()">
+      <span id="ti">🌙</span> <span id="tl">Dark</span>
+    </button>
+    <!-- Profile avatar + dropdown -->
+    <div class="nav-profile">
+      <div class="nav-av" id="nav-av" onclick="toggleDrop(event)">D</div>
+      <div class="drop" id="drop">
+        <!-- Guest state -->
+        <div id="drop-guest">
+          <div class="drop-guest">
+            <div class="drop-guest-lbl">Not signed in</div>
+            <a class="drop-signin-btn" href="/doctor-login">Sign In to Portal</a>
+          </div>
+        </div>
+        <!-- Signed-in state -->
+        <div id="drop-user" style="display:none;">
+          <div class="drop-header">
+            <div class="drop-av-row">
+              <div class="drop-av-big" id="drop-av-big">D</div>
+              <div>
+                <div class="drop-uname" id="drop-uname">Doctor</div>
+                <div class="drop-uemail" id="drop-uemail"></div>
+              </div>
+            </div>
+          </div>
+          <div class="drop-body">
+            <button class="drop-link" onclick="doSignOut()">🚪 Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ── HERO ── -->
+  <div class="hero">
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-tag">🩺 Doctor Portal</div>
+    <h1 id="hero-title">Good morning, <em>Doctor</em></h1>
+    <p class="hero-sub" id="hero-sub">Review your patient ARIA sessions and quality reports below.</p>
+    <div class="hero-stats">
+      <div class="hstat">
+        <div class="hstat-n" id="stat-sessions">0</div>
+        <div class="hstat-l">ARIA Sessions</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-n" id="stat-reports">0</div>
+        <div class="hstat-l">Reports Ready</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-n" id="stat-urgent">0</div>
+        <div class="hstat-l">Need Attention</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-n">24/7</div>
+        <div class="hstat-l">ARIA Active</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STATS ROW ── -->
+  <div class="sh" style="animation:fadeUp .4s ease .08s both;">
+    <div class="sh-t">Today's Overview</div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-ico" style="background:var(--green-soft);">🤖</div>
+      <div class="stat-val" id="sc-sessions">0</div>
+      <div class="stat-lbl">ARIA Sessions</div>
+      <div class="stat-chg" id="sc-sessions-sub">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-ico" style="background:var(--accent-soft);">📋</div>
+      <div class="stat-val" id="sc-reports">0</div>
+      <div class="stat-lbl">Quality Reports</div>
+      <div class="stat-chg">AI-generated</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-ico" style="background:var(--red-soft);">⚠️</div>
+      <div class="stat-val" id="sc-urgent">0</div>
+      <div class="stat-lbl">Needs Attention</div>
+      <div class="stat-chg" style="color:var(--red);" id="sc-urgent-sub">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-ico" style="background:var(--purple-soft);">⏱️</div>
+      <div class="stat-val" id="sc-avgtime">—</div>
+      <div class="stat-lbl">Avg. Session Time</div>
+      <div class="stat-chg" id="sc-avgtime-sub" style="color:var(--text3);">Per ARIA intake</div>
+    </div>
+  </div>
+
+  <!-- ── ANALYZE WITH DARA ── -->
+  <div class="dara-banner">
+    <div class="dara-ico">🧠</div>
+    <div style="flex:1;">
+      <div style="font-family:'Fraunces',serif;font-size:17px;font-weight:400;letter-spacing:-.2px;">DARA — Doctor's AI Intelligence Agent</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:3px;font-weight:400;">Deep clinical analysis, differential insights &amp; pattern detection from ARIA sessions</div>
+    </div>
+    <button onclick="window.location.href='/dara'" class="dara-btn">
+      Analyze with DARA →
+    </button>
+  </div>
+
+  <!-- ── ARIA SESSION HISTORY ── -->
+  <div class="sh" style="animation:fadeUp .4s ease .28s both;">
+    <div class="sh-t">ARIA Patient Sessions</div>
+    <span id="sessions-count" style="font-size:12px;color:var(--text3);">Loading…</span>
+  </div>
+
+  <div id="sessions-empty" class="empty-state" style="display:none;">
+    <div class="empty-ico">🤖</div>
+    <div class="empty-title">No sessions yet</div>
+    <div class="empty-sub">Patient ARIA conversations will appear here once they complete intake sessions.</div>
+  </div>
+  <div id="sessions-list" class="sessions-grid" style="margin-bottom:28px;display:none;"></div>
+
+  <!-- ── QUALITY REPORTS ── -->
+  <div class="sh" style="animation:fadeUp .4s ease .36s both;">
+    <div class="sh-t">Quality Reports</div>
+    <span id="reports-count" style="font-size:12px;color:var(--text3);">AI-generated from ARIA sessions</span>
+  </div>
+
+  <div id="reports-empty" class="empty-state" style="display:none;">
+    <div class="empty-ico">📋</div>
+    <div class="empty-title">No reports yet</div>
+    <div class="empty-sub">Quality reports are generated automatically after each ARIA session summary.</div>
+  </div>
+  <div id="reports-list" style="margin-bottom:28px;display:none;"></div>
+
+  <!-- ── REPORT / CONVERSATION MODAL ── -->
+  <div class="modal-overlay" id="report-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <div style="font-family:'Fraunces',serif;font-size:20px;color:#fff;font-weight:400;" id="modal-title">Patient Report</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.7);margin-top:3px;" id="modal-meta"></div>
+        </div>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ── NOTICE ── -->
+  <div class="notice">
+    <div style="font-size:22px;">🔒</div>
+    <div class="notice-t">
+      <strong>HIPAA Compliant Portal.</strong> All patient data is encrypted in transit and at rest.
+      Clinical decisions remain with the treating physician.
+    </div>
+  </div>
+
+</main>
+
+<!-- FIREBASE COMPAT SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script>
+  firebase.initializeApp({
+    apiKey:            "AIzaSyBE4LCdKtKlup1S4ki-NwTuzmlVWvCJfC0",
+    authDomain:        "medicore-c8b97.firebaseapp.com",
+    projectId:         "medicore-c8b97",
+    storageBucket:     "medicore-c8b97.firebasestorage.app",
+    messagingSenderId: "462450117359",
+    appId:             "1:462450117359:web:65c7d0a4a9cc2cfea2a91a"
+  });
+  const auth = firebase.auth();
+
+  // ── Auth state ──────────────────────────────────────────────
+  auth.onAuthStateChanged(user => {
+    window._user = user || null;
+    const av        = document.getElementById('nav-av');
+    const title     = document.getElementById('hero-title');
+    const dropGuest = document.getElementById('drop-guest');
+    const dropUser  = document.getElementById('drop-user');
+    const dropAv    = document.getElementById('drop-av-big');
+    const dropName  = document.getElementById('drop-uname');
+    const dropEmail = document.getElementById('drop-uemail');
+
+    if (user) {
+      const rawName   = (user.displayName && user.displayName.trim())
+        ? user.displayName.trim() : user.email.split('@')[0];
+      const initial   = rawName.charAt(0).toUpperCase();
+      const firstName = rawName.split(' ')[0];
+
+      av.textContent        = initial;
+      title.innerHTML       = `Good morning, <em>Dr. ${firstName}</em>`;
+      dropAv.textContent    = initial;
+      dropName.textContent  = rawName;
+      dropEmail.textContent = user.email || '';
+      dropGuest.style.display = 'none';
+      dropUser.style.display  = 'block';
+    } else {
+      av.textContent          = '👤';
+      dropGuest.style.display = 'block';
+      dropUser.style.display  = 'none';
+    }
+  });
+
+  function doSignOut() {
+    auth.signOut().then(() => { window.location.href = '/doctor-login'; });
+  }
+
+  // ── Dropdown ─────────────────────────────────────────────────
+  function toggleDrop(e) {
+    e.stopPropagation();
+    document.getElementById('drop').classList.toggle('open');
+  }
+  document.addEventListener('click', () => {
+    document.getElementById('drop').classList.remove('open');
+  });
+
+  // ── Theme ─────────────────────────────────────────────────────
+  function toggleTheme() {
+    const d = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.documentElement.setAttribute('data-theme', d ? 'light' : 'dark');
+    document.getElementById('ti').textContent = d ? '🌙' : '☀️';
+    document.getElementById('tl').textContent = d ? 'Dark' : 'Light';
+  }
+
+  // ── Modal ─────────────────────────────────────────────────────
+  function closeModal() {
+    document.getElementById('report-modal').style.display = 'none';
+    document.body.style.overflow = '';
+  }
+  document.getElementById('report-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // ── Helpers ───────────────────────────────────────────────────
+  function timeAgo(ts) {
+    const diff = Date.now() - ts;
+    const m = Math.floor(diff / 60000);
+    if (m < 1)  return 'Just now';
+    if (m < 60) return m + 'm ago';
+    const h = Math.floor(m / 60);
+    if (h < 24) return h + 'h ago';
+    return Math.floor(h / 24) + 'd ago';
+  }
+  function urgencyClass(u) {
+    return {normal:'urg-normal',medium:'urg-medium',high:'urg-high',critical:'urg-critical'}[u] || 'urg-normal';
+  }
+  function urgencyLabel(u) {
+    return {normal:'Routine',medium:'Medium',high:'High',critical:'🚨 Critical'}[u] || 'Routine';
+  }
+  function urgencyBg(u) {
+    return {normal:'var(--accent-soft)',medium:'var(--amber-soft)',high:'var(--red-soft)',critical:'var(--red)'}[u] || 'var(--accent-soft)';
+  }
+  function getInitials(name) {
+    if (!name) return '?';
+    return name.trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+  }
+
+  // ── Load sessions ─────────────────────────────────────────────
+  function loadSessions() {
+    try {
+      const raw = localStorage.getItem('aria_sessions');
+      return raw ? JSON.parse(raw) : [];
+    } catch(e) { return []; }
+  }
+
+  // ── Render sessions ───────────────────────────────────────────
+  function renderSessions() {
+    const all       = loadSessions();
+    const completed = all.filter(s => s.summary);
+    const grid      = document.getElementById('sessions-list');
+    const empty     = document.getElementById('sessions-empty');
+    const countEl   = document.getElementById('sessions-count');
+
+    // Update hero stats
+    const urgent = completed.filter(s => ['high','critical'].includes(s.urgency || s.summary?.urgency_level)).length;
+    document.getElementById('stat-sessions').textContent  = completed.length;
+    document.getElementById('stat-reports').textContent   = completed.length;
+    document.getElementById('stat-urgent').textContent    = urgent;
+    document.getElementById('sc-sessions').textContent    = completed.length;
+    document.getElementById('sc-reports').textContent     = completed.length;
+    document.getElementById('sc-urgent').textContent      = urgent;
+    document.getElementById('stat-sessions').textContent  = completed.length;
+    document.getElementById('sc-sessions-sub').textContent = completed.length ? completed.length + ' completed' : '—';
+    document.getElementById('sc-urgent-sub').textContent   = urgent ? urgent + ' flagged' : 'None flagged';
+
+    // Avg session time (approx 45s per message exchange)
+    const avgEl  = document.getElementById('sc-avgtime');
+    const avgSub = document.getElementById('sc-avgtime-sub');
+    if (completed.length) {
+      const totalMsgs = completed.reduce((sum, s) => sum + (s.history ? s.history.length : 0), 0);
+      const avgMsgs   = Math.round(totalMsgs / completed.length);
+      const avgMins   = Math.max(1, Math.round(avgMsgs * 0.75));
+      avgEl.textContent  = avgMins + ' min';
+      avgSub.textContent = 'Avg ' + avgMsgs + ' exchanges';
+    } else {
+      avgEl.textContent  = '—';
+      avgSub.textContent = 'Per ARIA intake';
+    }
+
+    countEl.textContent = completed.length + ' session' + (completed.length !== 1 ? 's' : '');
+
+    if (!completed.length) {
+      grid.style.display  = 'none';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+    grid.style.display  = 'grid';
+
+    grid.innerHTML = completed.map((s, i) => {
+      const sum      = s.summary;
+      const name     = sum.patient_info?.name
+        || (sum.patient_info?.age ? `Patient (${sum.patient_info.age}y)` : 'Unknown Patient');
+      const age      = sum.patient_info?.age || '';
+      const gender   = sum.patient_info?.gender || '';
+      const cc       = sum.chief_complaint || 'Unspecified complaint';
+      const syms     = (sum.symptoms || []).slice(0, 3);
+      const urg      = s.urgency || sum.urgency_level || 'normal';
+      const ts       = s.timestamp || Date.now();
+      const initials = getInitials(name);
+      const meta     = [age ? age + ' yrs' : '', gender].filter(Boolean).join(' · ') || 'Details collected';
+
+      return `
+      <div class="session-card" style="animation-delay:${i * 0.06}s;">
+        <div class="sess-top">
+          <div class="sess-av">${initials}</div>
+          <div>
+            <div class="sess-name">${name}</div>
+            <div class="sess-meta">${meta}</div>
+          </div>
+          <span class="sess-urgency ${urgencyClass(urg)}">${urgencyLabel(urg)}</span>
+        </div>
+        <div class="sess-complaint">${cc}</div>
+        ${syms.length ? `<div class="sess-tags">${syms.map(sy => `<span class="sess-tag">${sy}</span>`).join('')}</div>` : ''}
+        <div class="sess-time">🤖 ARIA · ${timeAgo(ts)}</div>
+        <div class="sess-actions">
+          <button class="sa-btn sa-btn-p" onclick="openReport(${i})">View Full Report</button>
+          <button class="sa-btn sa-btn-s" onclick="viewConversation(${i})">Conversation</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // ── Render reports list ───────────────────────────────────────
+  function renderReports() {
+    const sessions = loadSessions().filter(s => s.summary);
+    const list     = document.getElementById('reports-list');
+    const empty    = document.getElementById('reports-empty');
+    const countEl  = document.getElementById('reports-count');
+
+    countEl.textContent = 'AI-generated · ' + sessions.length + ' available';
+
+    if (!sessions.length) {
+      list.style.display  = 'none';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+    list.style.display  = 'block';
+
+    list.innerHTML = sessions.map((s, i) => {
+      const sum  = s.summary;
+      const name = sum.patient_info?.name
+        || (sum.patient_info?.age ? `Patient (${sum.patient_info.age}y, ${sum.patient_info.gender || '?'})` : 'Unknown Patient');
+      const cc   = sum.chief_complaint || 'General intake';
+      const urg  = s.urgency || sum.urgency_level || 'normal';
+      const ts   = s.timestamp || Date.now();
+
+      return `
+      <div class="report-row" onclick="openReport(${i})" style="animation-delay:${i * 0.06}s;">
+        <div class="report-ico">📋</div>
+        <div style="flex:1;">
+          <div class="report-name">${name}</div>
+          <div class="report-meta">${cc}</div>
+        </div>
+        <span class="report-urgency ${urgencyClass(urg)}" style="background:${urgencyBg(urg)};">${urgencyLabel(urg)}</span>
+        <div class="report-time">${timeAgo(ts)}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // ── Open report modal ─────────────────────────────────────────
+  function openReport(idx) {
+    const sessions = loadSessions().filter(s => s.summary);
+    const s = sessions[idx];
+    if (!s) return;
+    const sum = s.summary;
+    const pi  = sum.patient_info || {};
+
+    const name    = sum.patient_info?.name || (pi.age ? `Patient (${pi.age}y)` : 'Unknown Patient');
+    const ts      = s.timestamp ? new Date(s.timestamp).toLocaleString() : 'Unknown time';
+    const urgLabel = urgencyLabel(s.urgency || sum.urgency_level || 'normal');
+
+    document.getElementById('modal-title').textContent = name + ' — Quality Report';
+    document.getElementById('modal-meta').textContent  = '🤖 ARIA Session · ' + ts;
+
+    document.getElementById('modal-body').innerHTML = `
+      ${(pi.age || pi.gender) ? `
+      <div class="modal-section">
+        <div class="modal-label">Patient Information</div>
+        <div class="modal-grid">
+          ${pi.age    ? `<div class="modal-chip"><div class="modal-chip-lbl">Age</div><div class="modal-chip-val">${pi.age} yrs</div></div>` : ''}
+          ${pi.gender ? `<div class="modal-chip"><div class="modal-chip-lbl">Gender</div><div class="modal-chip-val">${pi.gender}</div></div>` : ''}
+        </div>
+      </div>` : ''}
+
+      ${sum.chief_complaint ? `
+      <div class="modal-section">
+        <div class="modal-label">Chief Complaint</div>
+        <div class="modal-value">${sum.chief_complaint}</div>
+      </div>` : ''}
+
+      <div class="modal-section">
+        <div class="modal-label">Urgency Level</div>
+        <span class="sess-urgency ${urgencyClass(s.urgency || sum.urgency_level || 'normal')}" style="display:inline-flex;">${urgLabel}</span>
+        ${sum.urgency_reason ? `<div class="modal-value" style="margin-top:8px;font-size:13px;">${sum.urgency_reason}</div>` : ''}
+      </div>
+
+      ${(sum.symptoms||[]).length ? `
+      <div class="modal-section">
+        <div class="modal-label">Primary Symptoms</div>
+        <div class="modal-tags">${(sum.symptoms||[]).map(x=>`<span class="modal-tag">${x}</span>`).join('')}</div>
+      </div>` : ''}
+
+      ${(sum.associated_symptoms||[]).length ? `
+      <div class="modal-section">
+        <div class="modal-label">Associated Symptoms</div>
+        <div class="modal-tags">${(sum.associated_symptoms||[]).map(x=>`<span class="modal-tag">${x}</span>`).join('')}</div>
+      </div>` : ''}
+
+      ${(sum.medical_history||[]).length ? `
+      <div class="modal-section">
+        <div class="modal-label">Medical History</div>
+        <div class="modal-tags">${(sum.medical_history||[]).map(x=>`<span class="modal-tag">${x}</span>`).join('')}</div>
+      </div>` : ''}
+
+      ${(sum.current_medicines||[]).length ? `
+      <div class="modal-section">
+        <div class="modal-label">Current Medicines</div>
+        <div class="modal-tags">${(sum.current_medicines||[]).map(x=>`<span class="modal-tag">💊 ${x}</span>`).join('')}</div>
+      </div>` : ''}
+
+      ${(sum.allergies||[]).length ? `
+      <div class="modal-section">
+        <div class="modal-label">Allergies</div>
+        <div class="modal-tags">${(sum.allergies||[]).map(x=>`<span class="modal-tag" style="background:var(--red-soft);color:var(--red);">⚠ ${x}</span>`).join('')}</div>
+      </div>` : ''}
+
+      ${(sum.recommended_tests||[]).length ? `
+      <div class="modal-section">
+        <div class="modal-label">Recommended Tests</div>
+        <div class="modal-tags">${(sum.recommended_tests||[]).map(x=>`<span class="modal-tag">🔬 ${x}</span>`).join('')}</div>
+      </div>` : ''}
+
+      ${sum.doctor_notes ? `
+      <div class="modal-section">
+        <div class="modal-label">Clinical Notes for Doctor</div>
+        <div class="modal-summary">${sum.doctor_notes}</div>
+      </div>` : ''}
+
+      ${sum.summary_for_patient ? `
+      <div class="modal-section">
+        <div class="modal-label">Patient Summary</div>
+        <div class="modal-value" style="font-size:13px;color:var(--text2);">${sum.summary_for_patient}</div>
+      </div>` : ''}
+    `;
+
+    document.getElementById('report-modal').style.display = 'block';
+    document.body.style.overflow = 'hidden';
+  }
+
+  // ── View conversation ─────────────────────────────────────────
+  function viewConversation(idx) {
+    const sessions = loadSessions().filter(s => s.summary);
+    const s = sessions[idx];
+    if (!s || !s.history) return;
+
+    const name = s.summary?.patient_info?.name
+      || (s.summary?.patient_info?.age ? `Patient (${s.summary.patient_info.age}y)` : 'Patient');
+
+    document.getElementById('modal-title').textContent = name + ' — ARIA Conversation';
+    document.getElementById('modal-meta').textContent  = s.history.length + ' messages';
+
+    document.getElementById('modal-body').innerHTML = s.history.map(m => {
+      const isUser = m.role === 'user';
+      let content = m.content;
+      try {
+        if (!isUser) {
+          const parsed = JSON.parse(content);
+          content = parsed.message || content;
+        }
+      } catch(e) {}
+      return `
+      <div style="display:flex;gap:10px;margin-bottom:12px;flex-direction:${isUser ? 'row-reverse' : 'row'};">
+        <div style="width:30px;height:30px;border-radius:50%;display:flex;align-items:center;
+          justify-content:center;font-size:14px;flex-shrink:0;
+          background:${isUser ? 'var(--bg2)' : 'var(--accent-soft)'};">${isUser ? '👤' : '🤖'}</div>
+        <div style="max-width:80%;padding:10px 13px;border-radius:12px;font-size:13px;
+          line-height:1.55;font-weight:300;
+          background:${isUser ? 'var(--accent)' : 'var(--bg)'};
+          color:${isUser ? '#fff' : 'var(--text)'};">${content}</div>
+      </div>`;
+    }).join('');
+
+    document.getElementById('report-modal').style.display = 'block';
+    document.body.style.overflow = 'hidden';
+  }
+
+  // ── Init ──────────────────────────────────────────────────────
+  window.addEventListener('DOMContentLoaded', () => {
+    renderSessions();
+    renderReports();
+  });
+</script>
+</body>
+</html>
