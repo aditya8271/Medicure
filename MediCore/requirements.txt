@@ -1,13 +1,5 @@
-# ── Web Framework ─────────────────────────────────────────────
-flask>=3.0.0
-gunicorn>=21.2.0           # production WSGI server (Railway/Render ke liye)
- 
-# ── Environment & Config ───────────────────────────────────────
-python-dotenv>=1.0.0
- 
-# ── AI — Gemini (ARIA agent) ───────────────────────────────────
-google-generativeai>=0.8.0
- 
-# ── TTS — Google Neural2 Text-to-Speech ───────────────────────
-requests>=2.31.0           # Google TTS REST API calls ke liye
- 
+flask
+gunicorn
+python-dotenv
+google-generativeai
+requests
